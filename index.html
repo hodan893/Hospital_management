@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-shiffa Medical Center - Your Trusted Healthcare Partner</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for colors */
+        :root {
+            --primary-color: #2a9d8f;
+            --secondary-color: #264653;
+            --accent-color: #e9c46a;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --white: #ffffff;
+            --text-color: #333;
+            --text-light: #666;
+            --shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        /* Mobile Menu Styles */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--dark-color);
+            border-radius: 3px;
+            transition: var(--transition);
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        /* Responsive Navigation */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+                position: absolute;
+                right: 20px;
+                top: 20px;
+            }
+
+            .navbar .container {
+                position: relative;
+                padding: 15px 20px;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background-color: var(--white);
+                flex-direction: column;
+                padding: 80px 30px 30px;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+                transition: right 0.3s ease;
+                z-index: 999;
+                overflow-y: auto;
+            }
+
+            .nav-menu.active {
+                right: 0;
+            }
+
+            .nav-menu li {
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .nav-menu a {
+                display: block;
+                padding: 12px 15px;
+                border-radius: 5px;
+                width: 100%;
+            }
+
+            .nav-menu a:hover {
+                background-color: var(--light-color);
+            }
+
+            .btn-appointment {
+                margin-top: 10px;
+                width: 100%;
+                text-align: center;
+            }
+
+            /* Overlay when menu is open */
+            .nav-menu.active::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: -1;
+            }
+        }
+
+        /* Prevent body scroll when menu is open */
+        body.menu-open {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">🏥 Al-shiffa Medical<span>Health</span></a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="doctors.html">Doctors</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="appointment.html" class="btn-appointment">Appointment</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>Welcome to Al-shiffa Medical health Center</h1>
+                <p class="hero-description">At Al-shiffa Medical health Center, we are committed to providing exceptional healthcare services to our community. Our state-of-the-art facility combines advanced medical technology with compassionate care from our team of board-certified specialists. We believe in treating the whole person, not just symptoms, ensuring personalized attention for every patient.</p>
+                <div class="hero-buttons">
+                    <a href="appointment.html" class="btn-primary">Book Appointment</a>
+                    <a href="contact.html" class="btn-secondary">Contact Us</a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Modern Healthcare Facility">
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Medical Services</h2>
+                <p>Comprehensive healthcare services tailored to meet all your medical needs with excellence and compassion</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3>Cardiology</h3>
+                    <p>Comprehensive heart care with advanced technology and expert cardiologists who provide preventive care, diagnostics, and treatment for all cardiac conditions.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Neurology</h3>
+                    <p>Specialized treatment for neurological disorders and brain health management, including stroke care, epilepsy treatment, and movement disorder therapies.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bone"></i>
+                    </div>
+                    <h3>Orthopedics</h3>
+                    <p>Advanced orthopedic care for bones, joints, and musculoskeletal system, featuring minimally invasive surgeries and comprehensive rehabilitation programs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-baby"></i>
+                    </div>
+                    <h3>Pediatrics</h3>
+                    <p>Comprehensive healthcare for infants, children, and adolescents, focusing on preventive care, growth monitoring, and treatment of childhood illnesses.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Doctors Preview -->
+    <section class="doctors-preview">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Expert Doctors</h2>
+                <p>Meet our team of dedicated specialists committed to providing exceptional medical care</p>
+            </div>
+            <div class="doctors-grid">
+                <div class="doctor-preview">
+                    <div class="doctor-image">
+                        <img src="images/image.png" alt="Abdi Ali">
+                    </div>
+                    <h3>Dr.Abdi Ali  </h3>
+                    <p class="specialty">Cardiologist</p>
+                    <p class="experience">15+ years experience</p>
+                    <p class="description">Expert in interventional cardiology and preventive heart care with advanced training from leading medical institutions.</p>
+                </div>
+                <div class="doctor-preview">
+                    <div class="doctor-image">
+                        <img src="images/image copy 2.png" alt="Dr. Hassan Huud ">
+                    </div>
+                    <h3>Dr. Hassan Huud</h3>
+                    <p class="specialty">Neurologist</p>
+                    <p class="experience">12+ years experience</p>
+                    <p class="description">Specializes in neurological disorders, stroke management, and brain health optimization using advanced diagnostic techniques.</p>
+                </div>
+                <div class="doctor-preview">
+                    <div class="doctor-image">
+                        <img src="images/image copy.png" alt="Dr. Jabir Noor ">
+                    </div>
+                    <h3>Dr. Jabir Noor</h3>
+                    <p class="specialty">Pediatrician</p>
+                    <p class="experience">10+ years experience</p>
+                    <p class="description">Dedicated to child healthcare with expertise in developmental pediatrics, preventive care, and childhood wellness.</p>
+                </div>
+            </div>
+            <div class="text-center">
+                <a href="doctors.html" class="btn-primary">View All Doctors</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="why-choose-us">
+        <div class="container">
+            <div class="section-header">
+                <h2>Why Choose Al-shiffa Medical health Center </h2>
+                <p>Experience healthcare excellence with our patient-centered approach and advanced medical solutions</p>
+            </div>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h3>Expert Medical Team</h3>
+                    <p>Our board-certified physicians and specialists have extensive training and experience, ensuring you receive the highest quality medical care.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>24/7 Emergency Care</h3>
+                    <p>We provide round-the-clock emergency services with immediate attention and state-of-the-art facilities for urgent medical situations.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3>Advanced Technology</h3>
+                    <p>Equipped with the latest medical technology and diagnostic equipment to ensure accurate diagnosis and effective treatment plans.</p>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <h3>Patient-Centered Approach</h3>
+                    <p>We believe in treating every patient with dignity, respect, and compassion, focusing on individual needs and preferences.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Take the First Step Towards Better Health</h2>
+                <p>Schedule your appointment today and experience healthcare that truly cares about your well-being</p>
+                <div class="cta-buttons">
+                    <a href="appointment.html" class="btn-primary">Book Appointment Now</a>
+                    <a href="contact.html" class="btn-secondary">Request More Information</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Al-shiffa Medical health Center</h3>
+                    <p>Your trusted healthcare partner for comprehensive medical services. We are committed to providing excellence in healthcare with compassion and innovation.</p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="doctors.html">Doctors</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="appointment.html">Book Appointment</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Medical Street, Health City</p>
+                    <p><i class="fas fa-phone"></i> (254) 716-537-583</p>
+                    <p><i class="fas fa-envelope"></i> info@alshiffamedical.com</p>
+                    <p><i class="fas fa-clock"></i> Mon-Fri: 8am-8pm, Sat: 9am-5pm</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Al-shiffa Medical health Center. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="index.js"></script>
+    <script>
+        // Enhanced menu toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const navMenu = document.getElementById('navMenu');
+            const body = document.body;
+            
+            if (menuToggle && navMenu) {
+                // Toggle menu function
+                function toggleMenu() {
+                    navMenu.classList.toggle('active');
+                    menuToggle.classList.toggle('active');
+                    body.classList.toggle('menu-open');
+                }
+                
+                // Menu toggle click event
+                menuToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (navMenu.classList.contains('active') && 
+                        !navMenu.contains(event.target) && 
+                        !menuToggle.contains(event.target)) {
+                        toggleMenu();
+                    }
+                });
+                
+                // Close menu when pressing Escape key
+                document.addEventListener('keydown', function(event) {
+                    if (event.key === 'Escape' && navMenu.classList.contains('active')) {
+                        toggleMenu();
+                    }
+                });
+                
+                // Close menu on link click (for mobile)
+                const navLinks = document.querySelectorAll('.nav-menu a');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth <= 768) {
+                            toggleMenu();
+                        }
+                    });
+                });
+            }
+            
+            // Close menu on window resize (if resized to desktop)
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    if (window.innerWidth > 768 && navMenu && menuToggle) {
+                        navMenu.classList.remove('active');
+                        menuToggle.classList.remove('active');
+                        body.classList.remove('menu-open');
+                    }
+                }, 250);
+            });
+        });
+    </script>
+</body>
+</html>

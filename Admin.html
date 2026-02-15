@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCare - Admin Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        @media (max-width: 1023px) {
+            .sidebar.mobile-hidden {
+                transform: translateX(-100%);
+            }
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+        
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #059669;
+        }
+        
+        .btn-danger {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f9fafb;
+            border-color: #9ca3af;
+        }
+        
+        .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-icon {
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            background-color: transparent;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-icon:hover {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        
+        .btn-icon.btn-danger {
+            color: #ef4444;
+        }
+        
+        .btn-icon.btn-danger:hover {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .sidebar-nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            color: #6b7280;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .sidebar-nav-item:hover {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        
+        .sidebar-nav-item.active {
+            background-color: #eff6ff;
+            color: #3b82f6;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            background-color: #f9fafb;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .filter-select {
+            padding: 0.5rem 2rem 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            color: #374151;
+            font-size: 0.875rem;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .search-input {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #d1d5db;
+            font-size: 0.875rem;
+            width: 100%;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .pagination-btn {
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            color: #374151;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+        
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .pagination-btn:hover:not(:disabled) {
+            background-color: #f9fafb;
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+        
+        .tab-pane {
+            transition: opacity 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="fixed inset-0 bg-white flex items-center justify-center z-50">
+        <div class="loading-spinner"></div>
+    </div>
+    
+    <!-- Admin Dashboard Layout -->
+    <div class="flex">
+        <!-- Sidebar -->
+        <div class="sidebar w-64 bg-white border-r border-gray-200 min-h-screen fixed lg:relative z-40 lg:translate-x-0 transition-transform duration-300 mobile-hidden">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-white">
+                        <i class="fas fa-user-md text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-semibold text-gray-900">MedCare Admin</h2>
+                        <p class="text-xs text-gray-500">Administrator</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-4">
+                <nav class="space-y-1">
+                    <a href="#" class="sidebar-nav-item active" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" class="sidebar-nav-item" data-tab="appointments">
+                        <i class="fas fa-calendar-check w-5"></i>
+                        <span>Appointments</span>
+                        <span id="appointmentCount" class="ml-auto bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">0</span>
+                    </a>
+                    <a href="#" class="sidebar-nav-item" data-tab="contacts">
+                        <i class="fas fa-envelope w-5"></i>
+                        <span>Messages</span>
+                        <span id="contactCount" class="ml-auto bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">0</span>
+                    </a>
+                    <a href="#" class="sidebar-nav-item" data-tab="doctors">
+                        <i class="fas fa-user-md w-5"></i>
+                        <span>Doctors</span>
+                    </a>
+                    <a href="#" class="sidebar-nav-item" data-tab="analytics">
+                        <i class="fas fa-chart-line w-5"></i>
+                        <span>Analytics</span>
+                    </a>
+                </nav>
+                
+                <div class="mt-8 pt-6 border-t border-gray-200">
+                    <button id="logoutBtn" class="sidebar-nav-item w-full text-red-600 hover:bg-red-50 hover:text-red-700">
+                        <i class="fas fa-sign-out-alt w-5"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="flex-1 lg:ml-64">
+            <!-- Top Navigation -->
+            <header class="bg-white border-b border-gray-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <button id="mobileMenuToggle" class="lg:hidden text-gray-600">
+                            <i class="fas fa-bars text-xl"></i>
+                        </button>
+                        <div>
+                            <h1 id="pageTitle" class="text-xl font-semibold text-gray-900">Dashboard Overview</h1>
+                            <p id="pageSubtitle" class="text-sm text-gray-600">Welcome back! Here's what's happening today.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <div class="relative">
+                            <input type="text" id="globalSearch" placeholder="Search..." class="search-input pl-10 w-64">
+                            <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        
+                        <button id="notificationBtn" class="btn-icon relative">
+                            <i class="fas fa-bell"></i>
+                            <span id="notificationBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+                        </button>
+                        
+                        <button id="refreshBtn" class="btn-icon">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dashboard Content -->
+            <main class="p-6">
+                <!-- Dashboard Tab -->
+                <div id="dashboardTab" class="tab-pane">
+                    <!-- Stats Overview -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Total Appointments</p>
+                                    <p id="totalAppointments" class="text-2xl font-bold text-gray-900">0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center">
+                                    <i class="fas fa-calendar-check text-blue-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">
+                                <span id="todayAppointments">0</span> scheduled today
+                            </p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Pending Appointments</p>
+                                    <p id="pendingAppointments" class="text-2xl font-bold text-gray-900">0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-yellow-100 flex items-center justify-center">
+                                    <i class="fas fa-clock text-yellow-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">Waiting for confirmation</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Total Messages</p>
+                                    <p id="totalContacts" class="text-2xl font-bold text-gray-900">0</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center">
+                                    <i class="fas fa-envelope text-green-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">
+                                <span id="newContacts">0</span> new messages
+                            </p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Revenue Today</p>
+                                    <p class="text-2xl font-bold text-gray-900">$2,845</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-purple-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-green-500 mt-2">+12.5% from yesterday</p>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-500">Patient Satisfaction</p>
+                                    <p class="text-2xl font-bold text-gray-900">94.2%</p>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-pink-100 flex items-center justify-center">
+                                    <i class="fas fa-heart text-pink-600 text-xl"></i>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-2">Based on 128 reviews</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activities -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Recent Appointments -->
+                        <div class="table-container">
+                            <div class="p-4 border-b border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-900">Recent Appointments</h3>
+                            </div>
+                            <div class="p-4 space-y-3" id="recentAppointments">
+                                <!-- Dynamic content will be loaded here -->
+                                <div class="text-center py-8 text-gray-400">
+                                    <i class="fas fa-calendar-times text-4xl mb-2"></i>
+                                    <p>No recent appointments</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Recent Messages -->
+                        <div class="table-container">
+                            <div class="p-4 border-b border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-900">Recent Messages</h3>
+                            </div>
+                            <div class="p-4 space-y-3" id="recentContacts">
+                                <!-- Dynamic content will be loaded here -->
+                                <div class="text-center py-8 text-gray-400">
+                                    <i class="fas fa-envelope-open-text text-4xl mb-2"></i>
+                                    <p>No recent messages</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Appointments Tab -->
+                <div id="appointmentsTab" class="tab-pane hidden">
+                    <div class="mb-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900">Appointments Management</h2>
+                                <p class="text-gray-600">Manage and track all patient appointments</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button id="addAppointmentBtn" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i>
+                                    New Appointment
+                                </button>
+                                <button id="exportAppointmentsBtn" class="btn btn-outline">
+                                    <i class="fas fa-download"></i>
+                                    Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div class="bg-white rounded-lg shadow p-4 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <select id="statusFilter" class="filter-select w-full">
+                                    <option value="">All Status</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="confirmed">Confirmed</option>
+                                    <option value="cancelled">Cancelled</option>
+                                    <option value="completed">Completed</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                                <select id="departmentFilter" class="filter-select w-full">
+                                    <option value="">All Departments</option>
+                                    <option value="cardiology">Cardiology</option>
+                                    <option value="neurology">Neurology</option>
+                                    <option value="orthopedics">Orthopedics</option>
+                                    <option value="pediatrics">Pediatrics</option>
+                                    <option value="general">General Medicine</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                                <input type="text" id="appointmentSearch" placeholder="Search by patient name, email, or ID..." class="search-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Appointments Table -->
+                    <div class="table-container">
+                        <div class="overflow-x-auto">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Patient</th>
+                                        <th>Contact</th>
+                                        <th>Department</th>
+                                        <th>Doctor</th>
+                                        <th>Date & Time</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointmentsTableBody">
+                                    <!-- Dynamic content will be loaded here -->
+                                    <tr>
+                                        <td colspan="8" class="text-center py-8 text-gray-400">
+                                            <i class="fas fa-calendar-times text-3xl mb-2"></i>
+                                            <p>No appointments found</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="p-4 border-t border-gray-200 flex items-center justify-between">
+                            <div class="text-sm text-gray-700">
+                                Showing page <span id="currentPage">1</span> of <span id="totalPages">1</span>
+                                (<span id="totalItems">0</span> items total)
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="prevPage" class="pagination-btn">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button id="nextPage" class="pagination-btn">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contacts Tab -->
+                <div id="contactsTab" class="tab-pane hidden">
+                    <div class="mb-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-gray-900">Contact Messages</h2>
+                                <p class="text-gray-600">View and respond to patient inquiries</p>
+                            </div>
+                            <button id="exportContactsBtn" class="btn btn-outline">
+                                <i class="fas fa-download"></i>
+                                Export Messages
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div class="bg-white rounded-lg shadow p-4 mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                                <select id="contactStatusFilter" class="filter-select w-full">
+                                    <option value="">All Status</option>
+                                    <option value="new">New</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="replied">Replied</option>
+                                    <option value="resolved">Resolved</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+                                <select id="contactPriorityFilter" class="filter-select w-full">
+                                    <option value="">All Priorities</option>
+                                    <option value="high">High</option>
+                                    <option value="normal">Normal</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Search</label>
+                                <input type="text" id="contactSearch" placeholder="Search by name, email, or subject..." class="search-input">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Contacts Table -->
+                    <div class="table-container">
+                        <div class="overflow-x-auto">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Subject</th>
+                                        <th>Message</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <table>
+                                
+                        
+                                <tbody id="contactsTableBody">
+                                    <!-- Dynamic content will be loaded here -->
+                                    <tr>
+                                        <td colspan="9" class="text-center py-8 text-gray-400">
+                                            <i class="fas fa-envelope-open-text text-3xl mb-2"></i>
+                                            <p>No contact messages found</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        
+                        <!-- Pagination -->
+                        <div class="p-4 border-t border-gray-200 flex items-center justify-between">
+                            <div class="text-sm text-gray-700">
+                                Showing page <span id="currentContactPage">1</span> of <span id="totalContactPages">1</span>
+                                (<span id="totalContactItems">0</span> items total)
+                            </div>
+                            <div class="flex gap-2">
+                                <button id="prevContactPage" class="pagination-btn">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <button id="nextContactPage" class="pagination-btn">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Doctors Tab -->
+                <div id="doctorsTab" class="tab-pane hidden">
+                    <div class="text-center py-12">
+                        <i class="fas fa-user-md text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Doctors Management</h3>
+                        <p class="text-gray-500">This feature is coming soon!</p>
+                    </div>
+                </div>
+                
+                <!-- Analytics Tab -->
+                <div id="analyticsTab" class="tab-pane hidden">
+                    <div class="text-center py-12">
+                        <i class="fas fa-chart-line text-6xl text-gray-300 mb-4"></i>
+                        <h3 class="text-xl font-semibold text-gray-700 mb-2">Analytics Dashboard</h3>
+                        <p class="text-gray-500">This feature is coming soon!</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // Include the JavaScript code you provided here
+        // The entire JavaScript code from your message should be placed here
+        
+        // First, simulate that admin is logged in for testing
+        sessionStorage.setItem('admin_logged_in', 'true');
+        
+        // Then include all the JavaScript functions from your message
+        // Copy and paste all the JavaScript code starting from:
+        // document.addEventListener('DOMContentLoaded', function() { ...
+        // ... all the way to the end of the file
+        
+    </script>
+    
+    <!-- Load the admin dashboard JavaScript -->
+    <script>
+        // Instead of including all the JavaScript inline, we can load it from a separate file
+        // But for now, let's include a simplified version that will work
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loading spinner
+            document.getElementById('loadingSpinner').style.display = 'none';
+            
+            // Set admin as logged in for testing
+            sessionStorage.setItem('admin_logged_in', 'true');
+            
+            // Show success message
+            showToast('Welcome to MedCare Admin Dashboard!', 'success');
+            
+            // Initialize mobile menu
+            const menuToggle = document.getElementById('mobileMenuToggle');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (menuToggle) {
+                menuToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('mobile-hidden');
+                });
+            }
+            
+            // Initialize sidebar navigation
+            const sidebarItems = document.querySelectorAll('.sidebar-nav-item');
+            sidebarItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    
+                    // Remove active class from all items
+                    sidebarItems.forEach(i => i.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    item.classList.add('active');
+                    
+                    // Get tab name
+                    const tabName = item.dataset.tab;
+                    
+                    // Show corresponding tab
+                    document.querySelectorAll('.tab-pane').forEach(pane => {
+                        pane.classList.add('hidden');
+                    });
+                    document.getElementById(`${tabName}Tab`).classList.remove('hidden');
+                    
+                    // Update page title
+                    const titles = {
+                        'dashboard': 'Dashboard Overview',
+                        'appointments': 'Appointments Management',
+                        'contacts': 'Contact Messages',
+                        'doctors': 'Doctors Management',
+                        'analytics': 'Analytics Dashboard'
+                    };
+                    
+                    const subtitles = {
+                        'dashboard': 'Welcome back! Here\'s what\'s happening today.',
+                        'appointments': 'Manage all patient appointments',
+                        'contacts': 'View and respond to contact messages',
+                        'doctors': 'Manage medical staff and schedules',
+                        'analytics': 'View insights and statistics'
+                    };
+                    
+                    document.getElementById('pageTitle').textContent = titles[tabName] || 'Dashboard';
+                    document.getElementById('pageSubtitle').textContent = subtitles[tabName] || '';
+                    
+                    // Load sample data if needed
+                    if (tabName === 'dashboard') {
+                        loadSampleData();
+                    }
+                });
+            });
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                if (confirm('Are you sure you want to logout?')) {
+                    sessionStorage.removeItem('admin_logged_in');
+                    window.location.href = 'index.html';
+                }
+            });
+            
+            // Load sample data
+            function loadSampleData() {
+                // Sample appointments data
+                const sampleAppointments = [
+                    {
+                        metadata: {
+                            appointmentId: 'APT-001',
+                            status: 'confirmed',
+                            submittedAt: new Date().toISOString()
+                        },
+                        patientInfo: {
+                            fullName: 'John Doe',
+                            email: 'john@example.com',
+                            phone: '+1 234 567 8900',
+                            dob: '1985-05-15'
+                        },
+                        appointmentDetails: {
+                            department: 'cardiology',
+                            doctor: 'Dr. Sarah Johnson',
+                            date: '2024-12-15',
+                            time: '10:00'
+                        },
+                        medicalInfo: {
+                            reason: 'Chest pain and shortness of breath',
+                            firstVisit: 'no',
+                            insurance: 'Blue Cross'
+                        }
+                    },
+                    {
+                        metadata: {
+                            appointmentId: 'APT-002',
+                            status: 'pending',
+                            submittedAt: new Date(Date.now() - 86400000).toISOString()
+                        },
+                        patientInfo: {
+                            fullName: 'Jane Smith',
+                            email: 'jane@example.com',
+                            phone: '+1 987 654 3210',
+                            dob: '1990-08-22'
+                        },
+                        appointmentDetails: {
+                            department: 'neurology',
+                            doctor: 'Dr. Michael Chen',
+                            date: '2024-12-16',
+                            time: '14:30'
+                        },
+                        medicalInfo: {
+                            reason: 'Migraine headaches',
+                            firstVisit: 'yes',
+                            insurance: 'Aetna'
+                        }
+                    }
+                ];
+                
+                // Sample contacts data
+                const sampleContacts = [
+                    {
+                        metadata: {
+                            contactId: 'MSG-001',
+                            status: 'new',
+                            submittedAt: new Date().toISOString()
+                        },
+                        contactInfo: {
+                            name: 'Robert Brown',
+                            email: 'robert@example.com',
+                            phone: '+1 555 123 4567',
+                            subject: 'Appointment Inquiry',
+                            message: 'I would like to know if I can reschedule my appointment next week.',
+                            category: 'appointment'
+                        },
+                        preferences: {
+                            urgency: 'normal',
+                            contactMethod: 'email'
+                        }
+                    }
+                ];
+                
+                // Save to localStorage for the dashboard to use
+                localStorage.setItem('medcare_appointments', JSON.stringify(sampleAppointments));
+                localStorage.setItem('medcare_contacts', JSON.stringify(sampleContacts));
+                
+                // Update dashboard stats
+                document.getElementById('totalAppointments').textContent = sampleAppointments.length;
+                document.getElementById('pendingAppointments').textContent = sampleAppointments.filter(a => a.metadata.status === 'pending').length;
+                document.getElementById('totalContacts').textContent = sampleContacts.length;
+                document.getElementById('newContacts').textContent = sampleContacts.filter(c => c.metadata.status === 'new').length;
+                document.getElementById('todayAppointments').textContent = '2';
+                
+                // Update badge counts
+                document.getElementById('appointmentCount').textContent = sampleAppointments.length;
+                document.getElementById('contactCount').textContent = sampleContacts.length;
+            }
+            
+            // Load initial data
+            loadSampleData();
+            
+            // Toast notification function
+            function showToast(message, type = 'info') {
+                // Create toast element
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.innerHTML = `
+                    <div class="toast-content">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                        <span>${message}</span>
+                    </div>
+                    <button class="toast-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                // Add styles
+                const styles = document.createElement('style');
+                styles.textContent = `
+                    .toast {
+                        position: fixed;
+                        bottom: 20px;
+                        right: 20px;
+                        background: white;
+                        border-radius: 10px;
+                        padding: 1rem 1.5rem;
+                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        min-width: 300px;
+                        max-width: 400px;
+                        z-index: 10001;
+                        transform: translateY(100%);
+                        transition: transform 0.3s ease;
+                        border-left: 5px solid;
+                    }
+                    
+                    .toast-success {
+                        border-left-color: #10b981;
+                    }
+                    
+                    .toast-error {
+                        border-left-color: #ef4444;
+                    }
+                    
+                    .toast-info {
+                        border-left-color: #3b82f6;
+                    }
+                    
+                    .toast.show {
+                        transform: translateY(0);
+                    }
+                    
+                    .toast-content {
+                        display: flex;
+                        align-items: center;
+                        gap: 0.75rem;
+                    }
+                    
+                    .toast-content i {
+                        font-size: 1.2rem;
+                    }
+                    
+                    .toast-success .toast-content i {
+                        color: #10b981;
+                    }
+                    
+                    .toast-error .toast-content i {
+                        color: #ef4444;
+                    }
+                    
+                    .toast-info .toast-content i {
+                        color: #3b82f6;
+                    }
+                    
+                    .toast-close {
+                        background: none;
+                        border: none;
+                        color: #6b7280;
+                        cursor: pointer;
+                        padding: 0.25rem;
+                        margin-left: 1rem;
+                        transition: color 0.3s ease;
+                    }
+                    
+                    .toast-close:hover {
+                        color: #374151;
+                    }
+                `;
+                
+                document.head.appendChild(styles);
+                document.body.appendChild(toast);
+                
+                // Show toast
+                setTimeout(() => toast.classList.add('show'), 10);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 5000);
+                
+                // Close button
+                toast.querySelector('.toast-close').addEventListener('click', () => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Al-shiffa Medical Center</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="appointment.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        /* Mobile Menu Styles */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: #343a40;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        /* Responsive Navigation */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+                position: absolute;
+                right: 20px;
+                top: 20px;
+            }
+
+            .navbar .container {
+                position: relative;
+                padding: 15px 20px;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background-color: #ffffff;
+                flex-direction: column;
+                padding: 80px 30px 30px;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+                transition: right 0.3s ease;
+                z-index: 999;
+                overflow-y: auto;
+            }
+
+            .nav-menu.active {
+                right: 0;
+            }
+
+            .nav-menu li {
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .nav-menu a {
+                display: block;
+                padding: 12px 15px;
+                border-radius: 5px;
+                width: 100%;
+            }
+
+            .nav-menu a:hover {
+                background-color: #f8f9fa;
+            }
+
+            .btn-appointment {
+                margin-top: 10px;
+                width: 100%;
+                text-align: center;
+            }
+
+            /* Overlay when menu is open */
+            .nav-menu.active::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: -1;
+            }
+        }
+
+        /* Prevent body scroll when menu is open */
+        body.menu-open {
+            overflow: hidden;
+        }
+
+        /* NEW STYLES FOR ADMIN LINK AND NOTIFICATIONS */
+        .admin-dashboard-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #4f46e5;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+            border: 2px solid transparent;
+        }
+
+        .admin-dashboard-link:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .admin-dashboard-link i {
+            font-size: 16px;
+        }
+
+        .admin-dashboard-link-mobile {
+            display: none;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .admin-dashboard-link {
+                display: none;
+            }
+            
+            .admin-dashboard-link-mobile {
+                display: block;
+            }
+        }
+
+        /* Success Message Styles */
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .success-message.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message i {
+            font-size: 48px;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .success-message h3 {
+            margin: 10px 0;
+            font-size: 24px;
+        }
+
+        .success-message p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .success-message .dashboard-link {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 15px;
+            transition: background 0.3s ease;
+        }
+
+        .success-message .dashboard-link:hover {
+            background: #218838;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Form Validation Styles */
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .radio-group.error {
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 5px;
+            background-color: #fff8f8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">🏥 Al-shiffa Medical<span>Health</span></a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="doctors.html">Doctors</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="appointment.html" class="btn-appointment active">Appointment</a></li>
+                <!-- Admin Dashboard Link for Desktop -->
+                <li class="admin-dashboard-link-desktop">
+                    <a href="admin-tailwind.html" class="admin-tailwind-link">
+                        <i class="fas fa-user-shield"></i> Admin Dashboard
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Book an Appointment</h1>
+            <p>Schedule your visit with our expert medical professionals</p>
+        </div>
+    </section>
+
+    <!-- Success Message (Hidden by default) -->
+    <div class="container">
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle"></i>
+            <h3>Appointment Booked Successfully!</h3>
+            <p>Your appointment request has been submitted. We will contact you shortly to confirm.</p>
+            <p>You can view and manage your appointment in the admin dashboard.</p>
+            <a href="admin-tailwind.html" class="tailwind-link">
+                <i class="fas fa-external-link-alt"></i> Go to Admin Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Appointment Form -->
+    <section class="appointment-form-section">
+        <div class="container">
+            <div class="form-wrapper">
+                <div class="form-header">
+                    <h2>Appointment Request Form</h2>
+                    <p>Fill out the form below and we'll contact you to confirm your appointment</p>
+                </div>
+                
+                <form id="appointmentForm">
+                    <div class="form-grid">
+                        <!-- Personal Information -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                            <div class="form-group">
+                                <label for="fullName">Full Name *</label>
+                                <input type="text" id="fullName" placeholder="Enter your full name" required>
+                                <div class="error-message" id="fullNameError">Full name is required</div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email">Email Address *</label>
+                                    <input type="email" id="email" placeholder="Enter your email" required>
+                                    <div class="error-message" id="emailError">Valid email is required</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="phone">Phone Number *</label>
+                                    <input type="tel" id="phone" placeholder="Enter your phone number" required>
+                                    <div class="error-message" id="phoneError">Valid phone number is required</div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="dob">Date of Birth *</label>
+                                <input type="text" id="dob" class="datepicker" placeholder="Select your date of birth" required>
+                                <div class="error-message" id="dobError">Date of birth is required</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Appointment Details -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-calendar-check"></i> Appointment Details</h3>
+                            <div class="form-group">
+                                <label for="department">Department *</label>
+                                <select id="department" required>
+                                    <option value="">Select Department</option>
+                                    <option value="cardiology">Cardiology</option>
+                                    <option value="neurology">Neurology</option>
+                                    <option value="orthopedics">Orthopedics</option>
+                                    <option value="pediatrics">Pediatrics</option>
+                                    <option value="surgery">Surgery</option>
+                                    <option value="general">General Medicine</option>
+                                </select>
+                                <div class="error-message" id="departmentError">Please select a department</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="doctor">Preferred Doctor</label>
+                                <select id="doctor">
+                                    <option value="">Any Available Doctor</option>
+                                    <option value=" Abdi Ali">Dr. Abdi Ali (Cardiology)</option>
+                                    <option value=" Hassan Huud">Dr. Hassan Huud (Neurology)</option>
+                                    <option value=" Jabir Noor">Dr. Jabir Noor (Pediatrics)</option>
+                                    <option value=" Muhsin Wardhere ">Dr. Muhsin Wardhere (Orthopedics)</option>
+                                    <option value=" Sarah Khalif">Dr. Sarah Khalif (Surgery)</option>
+                                </select>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="appointmentDate">Preferred Date *</label>
+                                    <input type="text" id="appointmentDate" class="datepicker" placeholder="Select date" required>
+                                    <div class="error-message" id="appointmentDateError">Appointment date is required</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="appointmentTime">Preferred Time *</label>
+                                    <select id="appointmentTime" required>
+                                        <option value="">Select Time</option>
+                                        <option value="09:00">09:00 AM</option>
+                                        <option value="10:00">10:00 AM</option>
+                                        <option value="11:00">11:00 AM</option>
+                                        <option value="14:00">02:00 PM</option>
+                                        <option value="15:00">03:00 PM</option>
+                                        <option value="16:00">04:00 PM</option>
+                                    </select>
+                                    <div class="error-message" id="appointmentTimeError">Appointment time is required</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Medical Information -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-file-medical"></i> Medical Information</h3>
+                            <div class="form-group">
+                                <label for="reason">Reason for Visit *</label>
+                                <textarea id="reason" placeholder="Briefly describe your symptoms or reason for appointment" rows="3" required></textarea>
+                                <div class="error-message" id="reasonError">Please describe reason for visit</div>
+                            </div>
+                            <div class="form-group">
+                                <label for="insurance">Insurance Provider</label>
+                                <input type="text" id="insurance" placeholder="Enter insurance provider (if any)">
+                            </div>
+                            <div class="form-group">
+                                <label>Is this your first visit? *</label>
+                                <div class="radio-group" id="firstVisitGroup">
+                                    <label>
+                                        <input type="radio" name="firstVisit" value="yes" required> Yes
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="firstVisit" value="no"> No
+                                    </label>
+                                </div>
+                                <div class="error-message" id="firstVisitError">Please select an option</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Emergency Contact -->
+                        <div class="form-section">
+                            <h3><i class="fas fa-address-book"></i> Emergency Contact</h3>
+                            <div class="form-group">
+                                <label for="emergencyName">Emergency Contact Name</label>
+                                <input type="text" id="emergencyName" placeholder="Full name of emergency contact">
+                            </div>
+                            <div class="form-group">
+                                <label for="emergencyPhone">Emergency Contact Phone</label>
+                                <input type="tel" id="emergencyPhone" placeholder="Phone number of emergency contact">
+                            </div>
+                            <div class="form-group">
+                                <label for="emergencyRelation">Relationship</label>
+                                <input type="text" id="emergencyRelation" placeholder="Relationship to you">
+                            </div>
+                        </div>
+                    </div>
+                   
+                    <div class="form-footer">
+                        <div class="terms-agreement">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="terms" required>
+                                <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                            </label>
+                            <div class="error-message" id="termsError">You must agree to the terms</div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="reset" class="btn-secondary">Clear Form</button>
+                            <button type="submit" class="btn-primary" id="submitBtn">
+                                <span class="btn-text">Submit Appointment Request</span>
+                                <span class="btn-loading" style="display: none;">
+                                    <i class="fas fa-spinner fa-spin"></i> Processing...
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appointment Steps -->
+    <section class="appointment-steps">
+        <div class="container">
+            <h2 class="section-title">How to Book an Appointment</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Fill the Form</h3>
+                    <p>Complete our online appointment request form with your details and preferred time.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Get Confirmation</h3>
+                    <p>Our team will contact you within 24 hours to confirm your appointment details.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Visit Our Center</h3>
+                    <p>Arrive 15 minutes early for your appointment with necessary documents.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">4</div>
+                    <h3>Receive Care</h3>
+                    <p>Get expert medical care from our team of specialists in a comfortable environment.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="important-notes">
+        <div class="container">
+            <div class="notes-card">
+                <h3><i class="fas fa-exclamation-circle"></i> Important Notes</h3>
+                <ul>
+                    <li>Please arrive 15 minutes before your scheduled appointment time</li>
+                    <li>Bring your ID, insurance card, and any relevant medical records</li>
+                    <li>Cancellations must be made at least 24 hours in advance</li>
+                    <li>Late arrivals may result in rescheduling of your appointment</li>
+                    <li>Emergency cases will be given priority attention</li>
+                    <li>View your appointments in the <a href="admin-tailwind.html" style="color: #2a9d8f; font-weight: 500;">Admin Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Al-shiffa Medical</h3>
+                    <p>Your trusted healthcare partner for comprehensive medical services.</p>
+                    <div style="margin-top: 15px;">
+                        <a href="admin-tailwind.html" class="admin-tailwind-link" style="padding: 8px 15px; font-size: 14px;">
+                            <i class="fas fa-user-shield"></i> Admin Access
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="doctors.html">Doctors</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="appointment.html">Appointment</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Medical Street, Health City</p>
+                    <p><i class="fas fa-phone"></i> (254) 716-537-583</p>
+                    <p><i class="fas fa-envelope"></i> info@alshiffamedical.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Al-shiffa Medical Center. All rights reserved. | 
+                   <a href="admin-tailwind.html" style="color: #2a9d8f; margin-left: 10px;">
+                       <i class="fas fa-user-shield"></i> Admin Dashboard
+                   </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    // ========== GLOBAL HELPER FUNCTIONS ==========
+    function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function showNotification(message, type = 'info') {
+        // Remove existing notifications
+        document.querySelectorAll('.notification').forEach(n => n.remove());
+
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <div class="notification-content">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            </div>
+            <button class="notification-close"><i class="fas fa-times"></i></button>
+        `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => notification.classList.add('show'), 10);
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        }, 5000);
+
+        notification.querySelector('.notification-close').addEventListener('click', () => {
+            notification.classList.remove('show');
+            setTimeout(() => notification.remove(), 300);
+        });
+    }
+
+    // ========== NOTIFICATION STYLES (if missing) ==========
+    if (!document.querySelector('#notification-styles')) {
+        const style = document.createElement('style');
+        style.id = 'notification-styles';
+        style.textContent = `
+            .notification {
+                position: fixed; top: 20px; right: 20px; background: white;
+                border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                padding: 16px 20px; display: flex; align-items: center;
+                justify-content: space-between; min-width: 300px; max-width: 400px;
+                transform: translateX(150%); transition: transform 0.3s ease;
+                z-index: 10000; border-left: 4px solid;
+            }
+            .notification.show { transform: translateX(0); }
+            .notification.success { border-left-color: #28a745; }
+            .notification.error { border-left-color: #dc3545; }
+            .notification.info { border-left-color: #17a2b8; }
+            .notification-content { display: flex; align-items: center; gap: 10px; flex: 1; }
+            .notification-content i { font-size: 20px; }
+            .notification.success .notification-content i { color: #28a745; }
+            .notification.error .notification-content i { color: #dc3545; }
+            .notification-close { background: none; border: none; cursor: pointer; color: #6c757d; padding: 4px; margin-left: 10px; }
+            .notification-close:hover { color: #343a40; }
+        `;
+        document.head.appendChild(style);
+    }
+
+    // ========== MAIN INIT ==========
+    document.addEventListener('DOMContentLoaded', function() {
+        // ----- MENU TOGGLE -----
+        const menuToggle = document.getElementById('menuToggle');
+        const navMenu = document.getElementById('navMenu');
+        const body = document.body;
+
+        if (menuToggle && navMenu) {
+            function toggleMenu() {
+                navMenu.classList.toggle('active');
+                menuToggle.classList.toggle('active');
+                body.classList.toggle('menu-open');
+            }
+
+            menuToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleMenu();
+            });
+
+            document.addEventListener('click', (event) => {
+                if (navMenu.classList.contains('active') &&
+                    !navMenu.contains(event.target) &&
+                    !menuToggle.contains(event.target)) {
+                    toggleMenu();
+                }
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && navMenu.classList.contains('active')) {
+                    toggleMenu();
+                }
+            });
+
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) toggleMenu();
+                });
+            });
+
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    if (window.innerWidth > 768 && navMenu && menuToggle) {
+                        navMenu.classList.remove('active');
+                        menuToggle.classList.remove('active');
+                        body.classList.remove('menu-open');
+                    }
+                }, 250);
+            });
+        }
+
+        // ----- FLATPICKR INIT - SEPARATE CONFIGURATIONS -----
+// For Appointment Date – future dates only, up to 1 year ahead
+flatpickr('#appointmentDate', {
+    dateFormat: 'Y-m-d',
+    minDate: 'today',
+    maxDate: new Date().fp_incr(365)
+});
+
+// For Date of Birth – allow past dates, no future dates
+flatpickr('#dob', {
+    dateFormat: 'Y-m-d',
+    maxDate: 'today', // Cannot select future dates
+    yearRange: [1900, new Date().getFullYear()], // Show years 1900–current
+    disableMobile: true // Better year selection on desktop
+});
+
+        // ----- FORM ELEMENTS -----
+        const appointmentForm = document.getElementById('appointmentForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = submitBtn?.querySelector('.btn-text');
+        const btnLoading = submitBtn?.querySelector('.btn-loading');
+        const successMessage = document.getElementById('successMessage');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+
+        // ----- VALIDATION FUNCTIONS -----
+        function clearAllErrors() {
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            const firstVisitGroup = document.getElementById('firstVisitGroup');
+            if (firstVisitGroup) firstVisitGroup.classList.remove('error');
+        }
+
+        function validateForm() {
+            let isValid = true;
+            clearAllErrors();
+
+            // Required fields
+            const requiredFields = [
+                'fullName', 'email', 'phone', 'dob',
+                'department', 'appointmentDate', 'appointmentTime', 'reason'
+            ];
+
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                const errorElement = document.getElementById(fieldId + 'Error');
+                if (field && !field.value.trim()) {
+                    field.classList.add('error');
+                    if (errorElement) errorElement.classList.add('show');
+                    if (isValid === true) {
+                        field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        field.focus();
+                        isValid = false;
+                    }
+                }
+            });
+
+            // Email format
+            const emailField = document.getElementById('email');
+            const emailError = document.getElementById('emailError');
+            if (emailField && emailField.value && !isValidEmail(emailField.value)) {
+                emailField.classList.add('error');
+                if (emailError) {
+                    emailError.textContent = 'Please enter a valid email address';
+                    emailError.classList.add('show');
+                }
+                isValid = false;
+            }
+
+            // Phone length
+            const phoneField = document.getElementById('phone');
+            const phoneError = document.getElementById('phoneError');
+            if (phoneField && phoneField.value && phoneField.value.replace(/\D/g, '').length < 10) {
+                phoneField.classList.add('error');
+                if (phoneError) {
+                    phoneError.textContent = 'Phone number should be at least 10 digits';
+                    phoneError.classList.add('show');
+                }
+                isValid = false;
+            }
+
+            // First visit radio
+            const firstVisitRadio = document.querySelector('input[name="firstVisit"]:checked');
+            const firstVisitError = document.getElementById('firstVisitError');
+            const firstVisitGroup = document.getElementById('firstVisitGroup');
+            if (!firstVisitRadio) {
+                if (firstVisitGroup) firstVisitGroup.classList.add('error');
+                if (firstVisitError) firstVisitError.classList.add('show');
+                isValid = false;
+            }
+
+            // Terms checkbox
+            const termsField = document.getElementById('terms');
+            const termsError = document.getElementById('termsError');
+            if (!termsField?.checked) {
+                if (termsError) termsError.classList.add('show');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // ----- SAVE TO LOCALSTORAGE -----
+        function saveAppointmentToLocalStorage(appointment) {
+            try {
+                const appointments = JSON.parse(localStorage.getItem('alshiffa_appointments') || '[]');
+                appointments.push(appointment);
+                localStorage.setItem('alshiffa_appointments', JSON.stringify(appointments));
+                console.log('Appointment saved:', appointment.id);
+                return true;
+            } catch (error) {
+                console.error('localStorage error:', error);
+                return false;
+            }
+        }
+
+        // ----- FORM SUBMIT -----
+        if (appointmentForm) {
+            appointmentForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                if (!validateForm()) {
+                    showNotification('Please fill in all required fields correctly.', 'error');
+                    return;
+                }
+
+                // Show loading
+                if (btnText) btnText.style.display = 'none';
+                if (btnLoading) btnLoading.style.display = 'inline';
+                if (submitBtn) submitBtn.disabled = true;
+                if (loadingOverlay) loadingOverlay.classList.add('active');
+
+                // Build appointment object (matches dashboard expectations)
+                const appointment = {
+                    id: 'APT-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                    fullName: document.getElementById('fullName')?.value.trim() || '',
+                    email: document.getElementById('email')?.value.trim() || '',
+                    phone: document.getElementById('phone')?.value.trim() || '',
+                    dob: document.getElementById('dob')?.value.trim() || '',
+                    department: document.getElementById('department')?.value || '',
+                    doctor: document.getElementById('doctor')?.value || '',
+                    appointmentDate: document.getElementById('appointmentDate')?.value.trim() || '',
+                    appointmentTime: document.getElementById('appointmentTime')?.value || '',
+                    reason: document.getElementById('reason')?.value.trim() || '',
+                    insurance: document.getElementById('insurance')?.value.trim() || '',
+                    firstVisit: document.querySelector('input[name="firstVisit"]:checked')?.value || 'no',
+                    emergencyName: document.getElementById('emergencyName')?.value.trim() || '',
+                    emergencyPhone: document.getElementById('emergencyPhone')?.value.trim() || '',
+                    emergencyRelation: document.getElementById('emergencyRelation')?.value.trim() || '',
+                    status: 'pending',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+
+                // Save and handle result
+                const saved = saveAppointmentToLocalStorage(appointment);
+
+                // Reset loading state
+                if (btnText) btnText.style.display = 'inline';
+                if (btnLoading) btnLoading.style.display = 'none';
+                if (submitBtn) submitBtn.disabled = false;
+                if (loadingOverlay) loadingOverlay.classList.remove('active');
+
+                if (saved) {
+                    // Show success
+                    if (successMessage) {
+                        successMessage.classList.add('active');
+                        successMessage.scrollIntoView({ behavior: 'smooth' });
+                    }
+                    showNotification('Appointment booked successfully!', 'success');
+
+                    // Reset form
+                    appointmentForm.reset();
+                    document.getElementById('dob').value = '';
+                    document.getElementById('appointmentDate').value = '';
+
+                    // Store last ID (optional)
+                    localStorage.setItem('lastAppointmentId', appointment.id);
+
+                    // Notify dashboard (if open)
+                    window.dispatchEvent(new CustomEvent('appointmentAdded'));
+                } else {
+                    showNotification('Failed to save appointment. Please try again.', 'error');
+                }
+            });
+        }
+
+        // ----- REAL‑TIME VALIDATION -----
+        document.querySelectorAll('#appointmentForm input, #appointmentForm select, #appointmentForm textarea').forEach(field => {
+            field.addEventListener('blur', function() {
+                const fieldId = this.id;
+                const errorElement = document.getElementById(fieldId + 'Error');
+
+                if (this.value.trim() === '' && this.hasAttribute('required')) {
+                    this.classList.add('error');
+                    if (errorElement) errorElement.classList.add('show');
+                } else {
+                    this.classList.remove('error');
+                    if (errorElement) errorElement.classList.remove('show');
+                }
+
+                if (fieldId === 'email' && this.value.trim() !== '' && !isValidEmail(this.value)) {
+                    this.classList.add('error');
+                    if (errorElement) {
+                        errorElement.textContent = 'Please enter a valid email address';
+                        errorElement.classList.add('show');
+                    }
+                }
+            });
+
+            field.addEventListener('input', function() {
+                const fieldId = this.id;
+                const errorElement = document.getElementById(fieldId + 'Error');
+                if (this.value.trim() !== '') {
+                    this.classList.remove('error');
+                    if (errorElement) errorElement.classList.remove('show');
+                }
+            });
+        });
+
+        // ----- RESET BUTTON -----
+        const resetBtn = document.querySelector('button[type="reset"]');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                setTimeout(() => {
+                    clearAllErrors();
+                    document.getElementById('dob').value = '';
+                    document.getElementById('appointmentDate').value = '';
+                }, 0);
+            });
+        }
+
+        // ----- URL PARAMETERS -----
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('error')) {
+            document.querySelector('.appointment-form-section')?.scrollIntoView({ behavior: 'smooth' });
+            showNotification('Please fill in all required fields correctly.', 'error');
+        }
+        if (urlParams.has('success')) {
+            if (successMessage) {
+                successMessage.classList.add('active');
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // ----- SET MIN DATE FOR DATEPICKERS -----
+        const today = new Date().toISOString().split('T')[0];
+        const dobField = document.getElementById('dob');
+        const aptDateField = document.getElementById('appointmentDate');
+        if (dobField) dobField.setAttribute('max', today);
+        if (aptDateField) aptDateField.setAttribute('min', today);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - Al-shiffa Medical Center</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="contact.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Mobile Menu Styles */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 21px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            position: relative;
+            z-index: 1000;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: #343a40;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(6px, 6px);
+        }
+
+        .menu-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .menu-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -6px);
+        }
+
+        /* Responsive Navigation */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex;
+                position: absolute;
+                right: 20px;
+                top: 20px;
+            }
+
+            .navbar .container {
+                position: relative;
+                padding: 15px 20px;
+            }
+
+            .nav-menu {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 280px;
+                height: 100vh;
+                background-color: #ffffff;
+                flex-direction: column;
+                padding: 80px 30px 30px;
+                box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+                transition: right 0.3s ease;
+                z-index: 999;
+                overflow-y: auto;
+            }
+
+            .nav-menu.active {
+                right: 0;
+            }
+
+            .nav-menu li {
+                margin: 10px 0;
+                width: 100%;
+            }
+
+            .nav-menu a {
+                display: block;
+                padding: 12px 15px;
+                border-radius: 5px;
+                width: 100%;
+            }
+
+            .nav-menu a:hover {
+                background-color: #f8f9fa;
+            }
+
+            .btn-appointment {
+                margin-top: 10px;
+                width: 100%;
+                text-align: center;
+            }
+
+            /* Overlay when menu is open */
+            .nav-menu.active::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: -1;
+            }
+        }
+
+        /* Prevent body scroll when menu is open */
+        body.menu-open {
+            overflow: hidden;
+        }
+
+        /* NEW STYLES FOR ADMIN DASHBOARD INTEGRATION */
+        .admin-dashboard-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #4f46e5;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+            border: 2px solid transparent;
+        }
+
+        .admin-dashboard-link:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .admin-dashboard-link i {
+            font-size: 16px;
+        }
+
+        .admin-dashboard-link-mobile {
+            display: none;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .admin-dashboard-link {
+                display: none;
+            }
+            
+            .admin-dashboard-link-mobile {
+                display: block;
+            }
+        }
+
+        /* Success Message Styles */
+        .success-message {
+            display: none;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px auto;
+            text-align: center;
+            max-width: 800px;
+        }
+
+        .success-message.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message i {
+            font-size: 48px;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .success-message h3 {
+            margin: 10px 0;
+            font-size: 24px;
+        }
+
+        .success-message p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .success-message .dashboard-link {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 15px;
+            transition: background 0.3s ease;
+        }
+
+        .success-message .dashboard-link:hover {
+            background: #218838;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Form Button Loading State */
+        .btn-loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-loading .fa-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Form Validation Styles */
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-color: #dc3545;
+            background-color: #fff8f8;
+        }
+
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">🏥 Al-shiffa Medical<span>Health</span></a>
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="doctors.html">Doctors</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
+                <li><a href="appointment.html" class="btn-appointment">Appointment</a></li>
+                <!-- Admin Dashboard Link for Desktop -->
+                <li class="admin-dashboard-link-desktop">
+                    <a href="admin-tailwind.html" class="admin-tailwind-link">
+                        <i class="fas fa-user-shield"></i> Admin Dashboard
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Success Message (Hidden by default) -->
+    <div class="container">
+        <div class="success-message" id="successMessage">
+            <i class="fas fa-check-circle"></i>
+            <h3>Message Sent Successfully!</h3>
+            <p>Thank you for contacting Al-shiffa Medical Center. We have received your message and will respond within 24 hours.</p>
+            <p>You can view and manage all contact messages in the admin dashboard.</p>
+            <a href="admin-tailwind.html" class="taiwind-link">
+                <i class="fas fa-external-link-alt"></i> Go to Admin Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Page Header -->
+    <section class="page-header">
+        <div class="container">
+            <h1>Contact Us</h1>
+            <p>Get in touch with us for any inquiries or concerns</p>
+        </div>
+    </section>
+
+    <!-- Contact Info -->
+    <section class="contact-info">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <h3>Our Location</h3>
+                    <p>123 Medical Street</p>
+                    <p>Health City, HC 12345</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-phone"></i>
+                    <h3>Phone Number</h3>
+                    <p>Main: (254) 722-532-543</p>
+                    <p>Emergency: (254) 716-537-583</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-envelope"></i>
+                    <h3>Email Address</h3>
+                    <p>info@alshiffamedical.com</p>
+                    <p>support@alshiffamedical.com</p>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-clock"></i>
+                    <h3>Working Hours</h3>
+                    <p>Mon-Fri: 8:00 AM - 8:00 PM</p>
+                    <p>Sat-Sun: 9:00 AM - 6:00 PM</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-main">
+        <div class="container">
+            <div class="contact-wrapper">
+                <div class="contact-form-section">
+                    <h2>Send Us a Message</h2>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <input type="text" id="name" placeholder="Your Name" required>
+                            <div class="error-message" id="nameError">Name is required</div>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder="Your Email" required>
+                            <div class="error-message" id="emailError">Valid email is required</div>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="phone" placeholder="Your Phone Number (Optional)">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="subject" placeholder="Subject" required>
+                            <div class="error-message" id="subjectError">Subject is required</div>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="message" placeholder="Your Message" rows="5" required></textarea>
+                            <div class="error-message" id="messageError">Message is required</div>
+                        </div>
+                        <div class="form-group">
+                            <select id="messageType" class="form-control">
+                                <option value="general">General Inquiry</option>
+                                <option value="feedback">Feedback</option>
+                                <option value="complaint">Complaint</option>
+                                <option value="emergency">Emergency</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="newsletter" checked>
+                                <span>Subscribe to our newsletter for updates</span>
+                            </label>
+                        </div>
+                        <button type="submit" class="btn-primary" id="submitBtn">
+                            <span class="btn-text">Send Message</span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="fas fa-spinner fa-spin"></i> Sending...
+                            </span>
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="contact-map-section">
+                    <h2>Find Us</h2>
+                    <div class="map-container">
+                        <!-- Embedded Google Map -->
+                        <div class="map-placeholder">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <p>Map Location</p>
+                            <p class="map-address">123 Medical Street, Health City</p>
+                        </div>
+                    </div>
+                    <div class="emergency-contact">
+                        <h3><i class="fas fa-ambulance"></i> Emergency Contact</h3>
+                        <p>For medical emergencies, call:</p>
+                        <p class="emergency-number">(254) 716-537-583</p>
+                        <p>Available 24/7</p>
+                    </div>
+                    <div class="admin-note">
+                        <h4><i class="fas fa-user-shield"></i> Admin Access</h4>
+                        <p>Medical staff can access the admin dashboard to manage contact messages and appointments.</p>
+                        <a href="admin-tailwind.html" class="admin-tailwind-link" style="margin: 0; display: inline-block;">
+                            <i class="fas fa-external-link-alt"></i> Go to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <div class="container">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How do I book an appointment?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>You can book an appointment online through our appointment page, call us directly, or visit our medical center in person. Online booking is available 24/7.</p>
+                        <a href="appointment.html" class="faq-link">Book Appointment Now</a>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <button class="faq-question">
+                        What insurance plans do you accept?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>We accept most major insurance plans including Aetna, Blue Cross Blue Shield, Cigna, UnitedHealthcare, and Medicare. Please contact our billing department for specific inquiries.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Do you offer emergency services?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes, we have a 24/7 emergency department staffed with experienced emergency physicians and nurses to handle all types of medical emergencies.</p>
+                    </div>
+                </div>
+                
+                <div class="faq-item">
+                    <button class="faq-question">
+                        How do I get my medical records?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>You can request your medical records by visiting our medical records department in person, or by downloading and completing the authorization form from our website.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        Where can I view my messages or appointments?
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div class="faq-answer">
+                        <p>All your contact messages and appointments can be viewed in our secure admin dashboard. Medical staff and administrators have access to manage all communications.</p>
+                        <a href="admin-tailwind.html" class="faq-link">Access Admin Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Al-shiffa Medical</h3>
+                    <p>Your trusted healthcare partner for comprehensive medical services.</p>
+                    <div style="margin-top: 15px;">
+                        <a href="admin-tailwind.html" class="admin-taiwind-link" style="padding: 8px 15px; font-size: 14px;">
+                            <i class="fas fa-user-shield"></i> Admin Dashboard
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About</a></li>
+                        <li><a href="doctors.html">Doctors</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="appointment.html">Appointment</a></li>
+                        <li><a href="admin-tailwind.html" style="color: #4f46e5; font-weight: 600;">
+                            <i class="fas fa-user-shield"></i> Admin Access
+                        </a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Info</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Medical Street, Health City</p>
+                    <p><i class="fas fa-phone"></i> (254) 716-537-583</p>
+                    <p><i class="fas fa-envelope"></i> info@alshiffamedical.com</p>
+                    <p><i class="fas fa-clock"></i> Mon-Fri: 8AM-8PM, Sat-Sun: 9AM-6PM</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Al-shiffa Medical Center. All rights reserved. | 
+                   <a href="admin-tailwind.html" style="color: #2a9d8f; margin-left: 10px;">
+                       <i class="fas fa-user-shield"></i> Admin Dashboard
+                   </a> | 
+                   <a href="appointment.html" style="color: #2a9d8f; margin-left: 10px;">
+                       <i class="fas fa-calendar-plus"></i> Book Appointment
+                   </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced menu toggle functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.getElementById('menuToggle');
+            const navMenu = document.getElementById('navMenu');
+            const body = document.body;
+            
+            if (menuToggle && navMenu) {
+                // Toggle menu function
+                function toggleMenu() {
+                    navMenu.classList.toggle('active');
+                    menuToggle.classList.toggle('active');
+                    body.classList.toggle('menu-open');
+                }
+                
+                // Menu toggle click event
+                menuToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (navMenu.classList.contains('active') && 
+                        !navMenu.contains(event.target) && 
+                        !menuToggle.contains(event.target)) {
+                        toggleMenu();
+                    }
+                });
+                
+                // Close menu when pressing Escape key
+                document.addEventListener('keydown', function(event) {
+                    if (event.key === 'Escape' && navMenu.classList.contains('active')) {
+                        toggleMenu();
+                    }
+                });
+                
+                // Close menu on link click (for mobile)
+                const navLinks = document.querySelectorAll('.nav-menu a');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth <= 768) {
+                            toggleMenu();
+                        }
+                    });
+                });
+            }
+            
+            // Close menu on window resize (if resized to desktop)
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    if (window.innerWidth > 768 && navMenu && menuToggle) {
+                        navMenu.classList.remove('active');
+                        menuToggle.classList.remove('active');
+                        body.classList.remove('menu-open');
+                    }
+                }, 250);
+            });
+
+            // FAQ Toggle Functionality
+            const faqQuestions = document.querySelectorAll('.faq-question');
+            faqQuestions.forEach(question => {
+                question.addEventListener('click', function() {
+                    const answer = this.nextElementSibling;
+                    const icon = this.querySelector('i');
+                    
+                    // Toggle current FAQ
+                    answer.style.display = answer.style.display === 'block' ? 'none' : 'block';
+                    icon.classList.toggle('fa-chevron-down');
+                    icon.classList.toggle('fa-chevron-up');
+                    
+                    // Close other FAQs
+                    faqQuestions.forEach(otherQuestion => {
+                        if (otherQuestion !== this) {
+                            const otherAnswer = otherQuestion.nextElementSibling;
+                            const otherIcon = otherQuestion.querySelector('i');
+                            otherAnswer.style.display = 'none';
+                            otherIcon.classList.remove('fa-chevron-up');
+                            otherIcon.classList.add('fa-chevron-down');
+                        }
+                    });
+                });
+            });
+
+            // Contact Form Submission - FIXED VERSION
+            const contactForm = document.getElementById('contactForm');
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const btnLoading = submitBtn.querySelector('.btn-loading');
+            const successMessage = document.getElementById('successMessage');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    // Validate form first
+                    if (!validateContactForm()) {
+                        showNotification('Please fill in all required fields correctly.', 'error');
+                        return;
+                    }
+                    
+                    // Show loading state
+                    btnText.style.display = 'none';
+                    btnLoading.style.display = 'flex';
+                    submitBtn.disabled = true;
+                    loadingOverlay.classList.add('active');
+                    
+                    // Get form data
+                    const formData = {
+                        id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                        name: document.getElementById('name').value.trim(),
+                        email: document.getElementById('email').value.trim(),
+                        phone: document.getElementById('phone').value.trim() || 'Not provided',
+                        subject: document.getElementById('subject').value.trim(),
+                        message: document.getElementById('message').value.trim(),
+                        type: document.getElementById('messageType').value,
+                        status: 'new',
+                        priority: document.getElementById('messageType').value === 'emergency' ? 'high' : 'normal',
+                        newsletter: document.getElementById('newsletter').checked,
+                        createdAt: new Date().toISOString(),
+                        updatedAt: new Date().toISOString(),
+                        assignedTo: null,
+                        notes: ''
+                    };
+
+                    try {
+                        // Save to localStorage (works without server)
+                        const saved = saveContactToLocalStorage(formData);
+                        
+                        if (saved) {
+                            // Show success message
+                            successMessage.classList.add('active');
+                            successMessage.scrollIntoView({ behavior: 'smooth' });
+                            
+                            // Reset form
+                            contactForm.reset();
+                            
+                            // Show success notification
+                            showNotification('Message sent successfully!', 'success');
+                            
+                            // Store success flag
+                            localStorage.setItem('lastContactId', formData.id);
+                            
+                            // Update admin dashboard if it exists
+                            updateContactDashboard();
+                            
+                        } else {
+                            throw new Error('Failed to save message');
+                        }
+                        
+                    } catch (error) {
+                        console.error('Error:', error);
+                        showNotification('Failed to send message. Please try again.', 'error');
+                    } finally {
+                        // Reset button state
+                        btnText.style.display = 'inline';
+                        btnLoading.style.display = 'none';
+                        submitBtn.disabled = false;
+                        loadingOverlay.classList.remove('active');
+                    }
+                });
+            }
+
+            // Form validation function
+            function validateContactForm() {
+                let isValid = true;
+                
+                // Clear all errors first
+                clearAllContactErrors();
+                
+                // Required fields
+                const requiredFields = ['name', 'email', 'subject', 'message'];
+                
+                // Validate required fields
+                requiredFields.forEach(fieldId => {
+                    const field = document.getElementById(fieldId);
+                    const errorElement = document.getElementById(fieldId + 'Error');
+                    
+                    if (field && !field.value.trim()) {
+                        field.classList.add('error');
+                        if (errorElement) errorElement.classList.add('show');
+                        isValid = false;
+                        
+                        // Scroll to first error
+                        if (isValid === false) {
+                            field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            field.focus();
+                            isValid = null; // Prevent multiple scrolls
+                        }
+                    }
+                });
+                
+                // Validate email format
+                const emailField = document.getElementById('email');
+                const emailError = document.getElementById('emailError');
+                if (emailField.value && !isValidEmail(emailField.value)) {
+                    emailField.classList.add('error');
+                    if (emailError) {
+                        emailError.textContent = 'Please enter a valid email address';
+                        emailError.classList.add('show');
+                    }
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+            
+            function clearAllContactErrors() {
+                // Remove error classes from all fields
+                document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+                document.querySelectorAll('.error-message').forEach(el => el.classList.remove('show'));
+            }
+            
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            function saveContactToLocalStorage(contact) {
+                try {
+                    // Get existing contacts from localStorage
+                    const existingContacts = JSON.parse(localStorage.getItem('alshiffa_contacts') || '[]');
+                    
+                    // Add new contact
+                    existingContacts.push(contact);
+                    
+                    // Save back to localStorage
+                    localStorage.setItem('alshiffa_contacts', JSON.stringify(existingContacts));
+                    
+                    console.log('Contact message saved successfully:', contact);
+                    return true;
+                    
+                } catch (error) {
+                    console.error('Error saving to localStorage:', error);
+                    return false;
+                }
+            }
+            
+            function updateContactDashboard() {
+                // This function updates the dashboard with new contact
+                const event = new CustomEvent('contactAdded', { detail: { newContact: true } });
+                window.dispatchEvent(event);
+            }
+
+            // Check if there's a recent successful submission on page load
+            if (localStorage.getItem('showContactSuccess') === 'true') {
+                successMessage.classList.add('active');
+                localStorage.removeItem('showContactSuccess');
+            }
+        });
+
+        // Notification function
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+                <button class="notification-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Show notification
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 300);
+            }, 5000);
+            
+            // Close button event
+            notification.querySelector('.notification-close').addEventListener('click', () => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 300);
+            });
+        }
+
+        // Add notification styles if not already present
+        if (!document.querySelector('#notification-styles')) {
+            const style = document.createElement('style');
+            style.id = 'notification-styles';
+            style.textContent = `
+                .notification {
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: white;
+                    border-radius: 8px;
+                    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                    padding: 16px 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    min-width: 300px;
+                    max-width: 400px;
+                    transform: translateX(150%);
+                    transition: transform 0.3s ease;
+                    z-index: 10000;
+                    border-left: 4px solid;
+                }
+                
+                .notification.show {
+                    transform: translateX(0);
+                }
+                
+                .notification.success {
+                    border-left-color: #28a745;
+                }
+                
+                .notification.error {
+                    border-left-color: #dc3545;
+                }
+                
+                .notification.info {
+                    border-left-color: #17a2b8;
+                }
+                
+                .notification-content {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    flex: 1;
+                }
+                
+                .notification-content i {
+                    font-size: 20px;
+                }
+                
+                .notification.success .notification-content i {
+                    color: #28a745;
+                }
+                
+                .notification.error .notification-content i {
+                    color: #dc3545;
+                }
+                
+                .notification-close {
+                    background: none;
+                    border: none;
+                    cursor: pointer;
+                    color: #6c757d;
+                    padding: 4px;
+                    margin-left: 10px;
+                    transition: color 0.3s ease;
+                }
+                
+                .notification-close:hover {
+                    color: #343a40;
+                }
+                
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(-20px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Add FAQ link styles
+        const faqLinkStyle = document.createElement('style');
+        faqLinkStyle.textContent = `
+            .faq-link {
+                display: inline-block;
+                margin-top: 10px;
+                padding: 8px 16px;
+                background: #2a9d8f;
+                color: white;
+                border-radius: 4px;
+                text-decoration: none;
+                font-weight: 500;
+                transition: background 0.3s ease;
+            }
+            
+            .faq-link:hover {
+                background: #238277;
+            }
+            
+            .admin-note {
+                margin-top: 20px;
+                padding: 15px;
+                background: #f0f7ff;
+                border-radius: 8px;
+                border-left: 4px solid #4f46e5;
+            }
+            
+            .admin-note h4 {
+                color: #4f46e5;
+                margin-top: 0;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            
+            .admin-note p {
+                color: #4b5563;
+                margin: 10px 0;
+            }
+            
+            .map-address {
+                margin-top: 10px;
+                font-style: italic;
+                color: #666;
+            }
+            
+            .faq-question {
+                width: 100%;
+                text-align: left;
+                padding: 15px;
+                background: #f8f9fa;
+                border: 1px solid #dee2e6;
+                border-radius: 5px;
+                cursor: pointer;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 1rem;
+                font-weight: 500;
+                color: #343a40;
+                transition: all 0.3s ease;
+            }
+            
+            .faq-question:hover {
+                background: #e9ecef;
+            }
+            
+            .faq-answer {
+                display: none;
+                padding: 15px;
+                background: white;
+                border: 1px solid #dee2e6;
+                border-top: none;
+                border-radius: 0 0 5px 5px;
+            }
+            
+            .faq-item {
+                margin-bottom: 10px;
+            }
+        `;
+        document.head.appendChild(faqLinkStyle);
+
+        // Real-time validation for contact form
+        document.querySelectorAll('#contactForm input, #contactForm textarea').forEach(field => {
+            field.addEventListener('blur', function() {
+                const fieldId = this.id;
+                const errorElement = document.getElementById(fieldId + 'Error');
+                
+                if (this.value.trim() === '' && this.hasAttribute('required')) {
+                    this.classList.add('error');
+                    if (errorElement) errorElement.classList.add('show');
+                } else {
+                    this.classList.remove('error');
+                    if (errorElement) errorElement.classList.remove('show');
+                }
+                
+                // Special validation for email
+                if (fieldId === 'email' && this.value.trim() !== '') {
+                    if (!isValidEmail(this.value)) {
+                        this.classList.add('error');
+                        if (errorElement) {
+                            errorElement.textContent = 'Please enter a valid email address';
+                            errorElement.classList.add('show');
+                        }
+                    }
+                }
+            });
+            
+            // Clear error on input
+            field.addEventListener('input', function() {
+                const fieldId = this.id;
+                const errorElement = document.getElementById(fieldId + 'Error');
+                
+                if (this.value.trim() !== '') {
+                    this.classList.remove('error');
+                    if (errorElement) errorElement.classList.remove('show');
+                }
+            });
+        });
+
+        // Helper function for email validation
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Auto-scroll to form if there's an error parameter in URL
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('error')) {
+                document.querySelector('.contact-form-section').scrollIntoView({ behavior: 'smooth' });
+                showNotification('Please fill in all required fields correctly.', 'error');
+            }
+            
+            // Check for success parameter
+            if (urlParams.has('success')) {
+                document.getElementById('successMessage').classList.add('active');
+                document.getElementById('successMessage').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    </script>
+</body>
+</html>

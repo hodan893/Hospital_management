@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Al-shiffa Medical Center</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* === ALL YOUR EXISTING STYLES – KEEP THEM EXACTLY AS YOU HAD === */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #334155; overflow-x: hidden; }
+        .login-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; }
+        .login-box { background: white; border-radius: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); padding: 40px; width: 100%; max-width: 420px; text-align: center; }
+        .login-logo { font-size: 48px; color: #3b82f6; margin-bottom: 20px; }
+        .loading-spinner { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.95); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; backdrop-filter: blur(5px); }
+        .spinner { width: 50px; height: 50px; border: 4px solid #e2e8f0; border-top: 4px solid #3b82f6; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .dashboard-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: white; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 100; transition: transform 0.3s ease; }
+        .sidebar-header { padding: 24px; border-bottom: 1px solid #e5e7eb; }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; color: #111827; }
+        .sidebar-logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #3b82f6, #1e40af); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        .sidebar-menu { flex: 1; padding: 16px 0; overflow-y: auto; }
+        .sidebar-nav-item { display: flex; align-items: center; padding: 12px 24px; color: #6b7280; text-decoration: none; transition: all 0.2s; position: relative; cursor: pointer; border: none; background: none; width: 100%; text-align: left; }
+        .sidebar-nav-item:hover { background: #f9fafb; color: #111827; }
+        .sidebar-nav-item.active { background: #eff6ff; color: #3b82f6; border-right: 3px solid #3b82f6; }
+        .sidebar-nav-item i { width: 20px; margin-right: 12px; font-size: 16px; }
+        .sidebar-nav-item span { flex: 1; }
+        .sidebar-footer { padding: 24px; border-top: 1px solid #e5e7eb; }
+        .main-content { flex: 1; margin-left: 260px; min-height: 100vh; display: flex; flex-direction: column; }
+        .main-header { padding: 16px 24px; background: white; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 90; flex-wrap: wrap; }
+        .header-left { display: flex; align-items: center; gap: 16px; }
+        .menu-toggle { display: none; background: none; border: none; font-size: 20px; color: #6b7280; cursor: pointer; }
+        .header-title h1 { font-size: 24px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+        .header-title p { color: #6b7280; font-size: 14px; }
+        .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .search-box { position: relative; min-width: 280px; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; }
+        .search-box input { width: 100%; padding: 10px 12px 10px 40px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s; }
+        .search-box input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .btn { padding: 10px 16px; border-radius: 8px; font-weight: 500; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; border: none; }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-outline { background: white; color: #4b5563; border: 1px solid #d1d5db; }
+        .btn-outline:hover { background: #f9fafb; border-color: #9ca3af; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-icon { width: 40px; height: 40px; padding: 0; border-radius: 8px; }
+        .btn-sm { padding: 6px 12px; font-size: 13px; }
+        .btn-link { background: transparent; color: #3b82f6; border: none; }
+        .btn-link:hover { background: #eff6ff; }
+        #tabContent { flex: 1; overflow-y: auto; padding: 24px; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+        .quick-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .quick-stat { background: white; border-radius: 12px; padding: 20px; border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s; }
+        .quick-stat:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .quick-stat h4 { font-size: 14px; color: #6b7280; margin-bottom: 8px; font-weight: 500; }
+        .quick-stat .number { font-size: 32px; font-weight: 700; color: #111827; margin-bottom: 4px; }
+        .quick-stat .trend { font-size: 12px; font-weight: 500; }
+        .trend.up { color: #10b981; }
+        .trend.down { color: #ef4444; }
+        .table-container { background: white; border-radius: 12px; border: 1px solid #e5e7eb; margin-bottom: 24px; overflow: hidden; }
+        .table-header { padding: 20px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
+        .table-header h3 { font-size: 18px; font-weight: 600; color: #111827; }
+        .table-filters { display: flex; gap: 12px; align-items: center; }
+        .form-control { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; min-width: 140px; }
+        .form-control:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table thead { background: #f9fafb; }
+        .data-table th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #e5e7eb; }
+        .data-table tbody tr { border-bottom: 1px solid #e5e7eb; transition: background 0.2s; }
+        .data-table tbody tr:hover { background: #f9fafb; }
+        .data-table td { padding: 16px; font-size: 14px; color: #374151; }
+        .status-select { padding: 4px 8px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 12px; font-weight: 500; cursor: pointer; min-width: 120px; background: white; }
+        .status-select.pending { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+        .status-select.confirmed { background: #d1fae5; color: #065f46; border-color: #a7f3d0; }
+        .status-select.cancelled { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+        .status-select.completed { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+        .status-select.new { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+        .status-select.read { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+        .status-select.replied { background: #ccfbf1; color: #0d9488; border-color: #99f6e4; }
+        .status-select.archived { background: #f3f4f6; color: #4b5563; border-color: #d1d5db; }
+        .btn-action { width: 32px; height: 32px; border-radius: 6px; border: none; background: none; color: #6b7280; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-action:hover { background: #f3f4f6; color: #374151; }
+        .view-btn:hover { color: #3b82f6; }
+        .edit-btn:hover { color: #10b981; }
+        .delete-btn:hover { color: #ef4444; }
+        .empty-state { padding: 48px 20px; text-align: center; color: #9ca3af; }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; color: #d1d5db; }
+        .empty-state p { font-size: 16px; font-weight: 500; }
+        .activity-item { display: flex; align-items: center; padding: 16px; border-bottom: 1px solid #e5e7eb; transition: background 0.2s; }
+        .activity-item:hover { background: #f9fafb; }
+        .activity-item:last-child { border-bottom: none; }
+        .activity-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-right: 16px; font-size: 18px; }
+        .activity-icon.appointment { background: #dbeafe; color: #3b82f6; }
+        .activity-icon.contact { background: #dcfce7; color: #10b981; }
+        .activity-content { flex: 1; }
+        .activity-title { font-weight: 500; color: #111827; margin-bottom: 4px; }
+        .activity-time { font-size: 12px; color: #6b7280; }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; opacity: 0; visibility: hidden; transition: all 0.3s; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal-content { background: white; border-radius: 16px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); animation: modalSlideIn 0.3s ease; }
+        @keyframes modalSlideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .modal-header { padding: 24px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
+        .modal-header h3 { font-size: 20px; font-weight: 600; color: #111827; }
+        .modal-close { background: none; border: none; font-size: 24px; color: #6b7280; cursor: pointer; width: 32px; height: 32px; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .modal-close:hover { background: #f3f4f6; color: #374151; }
+        .modal-body { padding: 24px; }
+        .modal-footer { padding: 24px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 12px; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 6px; font-weight: 500; color: #374151; font-size: 14px; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .form-control { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; transition: all 0.2s; }
+        .form-control:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .notification { position: fixed; top: 20px; right: 20px; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; min-width: 300px; max-width: 400px; transform: translateX(150%); transition: transform 0.3s ease; z-index: 10000; border-left: 4px solid; }
+        .notification.show { transform: translateX(0); }
+        .notification.success { border-left-color: #10b981; }
+        .notification.error { border-left-color: #ef4444; }
+        .notification.info { border-left-color: #3b82f6; }
+        .notification.warning { border-left-color: #f59e0b; }
+        .notification-content { display: flex; align-items: center; gap: 12px; flex: 1; }
+        .notification-content i { font-size: 20px; }
+        .notification.success .notification-content i { color: #10b981; }
+        .notification.error .notification-content i { color: #ef4444; }
+        .notification-close { background: none; border: none; cursor: pointer; color: #6b7280; padding: 4px; margin-left: 12px; transition: color 0.2s; }
+        .notification-close:hover { color: #374151; }
+        .count-badge { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; background: #ef4444; color: white; border-radius: 10px; font-size: 11px; font-weight: 600; text-align: center; line-height: 20px; }
+        .pagination { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-top: 1px solid #e5e7eb; }
+        .pagination-info { font-size: 14px; color: #6b7280; }
+        .pagination-buttons { display: flex; gap: 8px; }
+        @media (max-width: 1024px) { .sidebar { transform: translateX(-100%); } .sidebar.active { transform: translateX(0); } .main-content { margin-left: 0; } .menu-toggle { display: block; } .search-box { min-width: 200px; } }
+        @media (max-width: 768px) { .quick-stats-grid { grid-template-columns: 1fr; } .table-header { flex-direction: column; gap: 16px; align-items: flex-start; } .table-filters { width: 100%; flex-wrap: wrap; } .header-actions { gap: 8px; } .search-box { min-width: 180px; } .data-table { display: block; overflow-x: auto; } .form-row { grid-template-columns: 1fr; } }
+        @media (max-width: 480px) { .header-actions { flex-wrap: wrap; } .search-box { order: 3; width: 100%; margin-top: 8px; } .notification { min-width: 280px; max-width: 90%; } }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginContainer" class="login-container">
+        <div class="login-box">
+            <div class="login-logo">
+                <i class="fas fa-clinic-medical"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Al-shiffa Medical Center</h2>
+            <p class="text-gray-600 mb-8">Admin Dashboard Login</p>
+            
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="admin@alshiffa.com" required>
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Login to Dashboard
+                </button>
+                <div class="mt-4 text-sm text-gray-600">
+                    <p><strong>Default Credentials:</strong></p>
+                    <p>Email: admin@alshiffa.com</p>
+                    <p>Password: Admin123!</p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+        <div class="spinner"></div>
+        <p class="text-gray-600">Loading dashboard data...</p>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardContainer" class="dashboard-layout" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="sidebar sidebar-shadow">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="sidebar-logo-icon"><i class="fas fa-clinic-medical"></i></div>
+                    <span>Al-shiffa Admin</span>
+                </div>
+                <small class="text-gray-400 text-xs mt-1 block">v2.0.1</small>
+            </div>
+            <nav class="sidebar-menu">
+                <button class="sidebar-nav-item active" id="navDashboard" data-tab="dashboard">
+                    <i class="fas fa-home"></i><span>Dashboard</span>
+                </button>
+                <button class="sidebar-nav-item" id="navAppointments" data-tab="appointments">
+                    <i class="fas fa-calendar-check"></i><span>Appointments</span>
+                    <span class="ml-auto count-badge" id="appointmentCount">0</span>
+                </button>
+                <button class="sidebar-nav-item" id="navContacts" data-tab="contacts">
+                    <i class="fas fa-envelope"></i><span>Contact Messages</span>
+                    <span class="ml-auto count-badge" id="contactCount">0</span>
+                </button>
+                <button class="sidebar-nav-item" id="navAnalytics" data-tab="analytics">
+                    <i class="fas fa-chart-bar"></i><span>Analytics</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <!-- Simple logout button – no avatar, no admin name -->
+                <button id="logoutBtn" class="btn btn-danger w-full">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="main-header glass-effect">
+                <div class="header-left">
+                    <button class="menu-toggle" id="mobileMenuToggle"><i class="fas fa-bars"></i></button>
+                    <div class="header-title">
+                        <h1 id="pageTitle">Dashboard Overview</h1>
+                        <p id="pageSubtitle">Welcome back! Here's what's happening today.</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <!-- Search box -->
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="globalSearch" placeholder="Search everything...">
+                    </div>
+                    <!-- Quick Links moved here -->
+                    <a href="appointment.html" target="_blank" class="btn btn-outline btn-sm">
+                        <i class="fas fa-calendar-plus"></i> New Appointment
+                    </a>
+                    <a href="contact.html" target="_blank" class="btn btn-outline btn-sm">
+                        <i class="fas fa-comments"></i> Contact Page
+                    </a>
+                    <a href="index.html" target="_blank" class="btn btn-outline btn-sm">
+                        <i class="fas fa-globe"></i> Main Website
+                    </a>
+                    <!-- Refresh & Add New buttons -->
+                    <button class="btn btn-outline btn-icon" id="refreshBtn" title="Refresh Data">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <button class="btn btn-primary" id="addAppointmentBtn">
+                        <i class="fas fa-plus"></i> Add New
+                    </button>
+                </div>
+            </header>
+
+            <!-- Tab Content -->
+            <div id="tabContent">
+                <!-- Dashboard Tab -->
+                <div id="dashboardTab" class="tab-pane active">
+                    <div class="quick-stats-grid">
+                        <div class="quick-stat">
+                            <h4>Total Appointments</h4>
+                            <div class="number" id="statTotalAppointments">0</div>
+                            <div class="trend up">Real-time data</div>
+                        </div>
+                        <div class="quick-stat">
+                            <h4>New Messages</h4>
+                            <div class="number" id="statNewContacts">0</div>
+                            <div class="trend up">From contact form</div>
+                        </div>
+                        <div class="quick-stat">
+                            <h4>Pending Appointments</h4>
+                            <div class="number" id="statPendingAppointments">0</div>
+                            <div class="trend down">Need confirmation</div>
+                        </div>
+                        <div class="quick-stat">
+                            <h4>Today's Appointments</h4>
+                            <div class="number" id="statTodayAppointments">0</div>
+                            <div class="trend up">Scheduled for today</div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Recent Activity</h3>
+                            <button class="text-sm text-blue-600 hover:underline" id="viewAllActivity">View All</button>
+                        </div>
+                        <div id="recentActivity">
+                            <div class="empty-state"><i class="fas fa-history"></i><p>No recent activity</p></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                        <div class="table-container">
+                            <div class="table-header"><h3>Appointments Overview</h3><select class="form-control max-w-xs" id="appointmentsChartFilter"><option>Last 7 days</option><option>Last 30 days</option><option>All time</option></select></div>
+                            <div class="p-6"><div class="h-64 flex items-center justify-center text-gray-400"><div class="text-center"><i class="fas fa-chart-line text-4xl mb-2"></i><p>Appointments distribution chart</p><p class="text-sm text-gray-500 mt-2">Showing status distribution</p></div></div></div>
+                        </div>
+                        <div class="table-container">
+                            <div class="table-header"><h3>Message Categories</h3><select class="form-control max-w-xs" id="contactsChartFilter"><option>By Type</option><option>By Status</option><option>By Date</option></select></div>
+                            <div class="p-6"><div class="h-64 flex items-center justify-center text-gray-400"><div class="text-center"><i class="fas fa-chart-pie text-4xl mb-2"></i><p>Messages distribution chart</p><p class="text-sm text-gray-500 mt-2">Showing contact message categories</p></div></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Appointments Tab -->
+                <div id="appointmentsTab" class="tab-pane">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Appointments Management</h3>
+                            <div class="table-filters">
+                                <select id="statusFilter" class="form-control max-w-xs"><option value="">All Status</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option><option value="completed">Completed</option></select>
+                                <select id="departmentFilter" class="form-control max-w-xs"><option value="">All Departments</option><option value="cardiology">Cardiology</option><option value="neurology">Neurology</option><option value="orthopedics">Orthopedics</option><option value="pediatrics">Pediatrics</option><option value="surgery">Surgery</option><option value="general">General Medicine</option></select>
+                                <button class="btn btn-outline" id="exportAppointmentsBtn"><i class="fas fa-download"></i> Export</button>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Patient Name</th><th>Contact</th><th>Department</th><th>Doctor</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="appointmentsTableBody"><tr><td colspan="8"><div class="empty-state"><i class="fas fa-calendar-times"></i><p>No appointments found. Click "Add New" to create one.</p></div></td></tr></tbody>
+                        </table>
+                        <div class="pagination">
+                            <div class="pagination-info">Showing <span id="currentPage">1</span> to <span id="perPage">10</span> of <span id="totalItems">0</span> entries</div>
+                            <div class="pagination-buttons"><button class="btn btn-outline btn-sm" id="prevPage"><i class="fas fa-chevron-left"></i></button><button class="btn btn-outline btn-sm" id="nextPage"><i class="fas fa-chevron-right"></i></button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contacts Tab -->
+                <div id="contactsTab" class="tab-pane">
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>Contact Messages Management</h3>
+                            <div class="table-filters">
+                                <select id="contactStatusFilter" class="form-control max-w-xs"><option value="">All Status</option><option value="new">New</option><option value="read">Read</option><option value="replied">Replied</option><option value="archived">Archived</option></select>
+                                <select id="contactTypeFilter" class="form-control max-w-xs"><option value="">All Types</option><option value="general">General Inquiry</option><option value="feedback">Feedback</option><option value="complaint">Complaint</option><option value="emergency">Emergency</option><option value="other">Other</option></select>
+                                <button class="btn btn-outline" id="exportContactsBtn"><i class="fas fa-download"></i> Export</button>
+                            </div>
+                        </div>
+                        <table class="data-table">
+                            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Subject</th><th>Message</th><th>Date</th><th>Status</th><th>Type</th><th>Actions</th></tr></thead>
+                            <tbody id="contactsTableBody"><tr><td colspan="9"><div class="empty-state"><i class="fas fa-envelope-open-text"></i><p>No contact messages found.</p></div></td></tr></tbody>
+                        </table>
+                        <div class="pagination">
+                            <div class="pagination-info">Showing <span id="currentContactPage">1</span> to <span id="perContactPage">10</span> of <span id="totalContactItems">0</span> entries</div>
+                            <div class="pagination-buttons"><button class="btn btn-outline btn-sm" id="prevContactPage"><i class="fas fa-chevron-left"></i></button><button class="btn btn-outline btn-sm" id="nextContactPage"><i class="fas fa-chevron-right"></i></button></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Tab -->
+                <div id="analyticsTab" class="tab-pane">
+                    <div class="p-6">
+                        <div class="table-container">
+                            <h3 class="p-6 text-lg font-semibold text-gray-900 border-b">System Analytics</h3>
+                            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div><h4 class="font-medium text-gray-700 mb-3">Appointment Statistics</h4><div class="space-y-3">
+                                    <div><div class="flex justify-between mb-1"><span class="text-sm">Confirmed</span><span class="text-sm font-medium" id="analyticsConfirmed">0%</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-green-600 h-2 rounded-full" id="analyticsConfirmedBar" style="width: 0%"></div></div></div>
+                                    <div><div class="flex justify-between mb-1"><span class="text-sm">Pending</span><span class="text-sm font-medium" id="analyticsPending">0%</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-yellow-500 h-2 rounded-full" id="analyticsPendingBar" style="width: 0%"></div></div></div>
+                                    <div><div class="flex justify-between mb-1"><span class="text-sm">Cancelled</span><span class="text-sm font-medium" id="analyticsCancelled">0%</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-red-500 h-2 rounded-full" id="analyticsCancelledBar" style="width: 0%"></div></div></div>
+                                </div></div>
+                                <div><h4 class="font-medium text-gray-700 mb-3">Message Statistics</h4><div class="space-y-3">
+                                    <div><div class="flex justify-between mb-1"><span class="text-sm">New Messages</span><span class="text-sm font-medium" id="analyticsNewMessages">0</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-blue-600 h-2 rounded-full" id="analyticsNewMessagesBar" style="width: 0%"></div></div></div>
+                                    <div><div class="flex justify-between mb-1"><span class="text-sm">Response Rate</span><span class="text-sm font-medium" id="analyticsResponseRate">0%</span></div><div class="w-full bg-gray-200 rounded-full h-2"><div class="bg-purple-600 h-2 rounded-full" id="analyticsResponseRateBar" style="width: 0%"></div></div></div>
+                                    <div><div class="flex justify-between mb-1"><span class="text-sm">Avg Response Time</span><span class="text-sm font-medium" id="analyticsResponseTime">0h</span></div></div>
+                                </div></div>
+                            </div>
+                            <div class="p-6 border-t border-gray-200">
+                                <button class="btn btn-primary" id="generateReportBtn"><i class="fas fa-file-alt mr-2"></i> Generate Full Report</button>
+                                <button class="btn btn-outline ml-2" id="exportAnalyticsBtn"><i class="fas fa-download mr-2"></i> Export Analytics</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Edit Appointment Modal -->
+    <div class="modal-overlay" id="editAppointmentModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Edit Appointment</h3><button class="modal-close" id="closeEditAppointmentModal">&times;</button></div>
+            <form id="editAppointmentForm">
+                <div class="modal-body">
+                    <input type="hidden" id="editAppointmentId">
+                    <div class="form-row">
+                        <div class="form-group"><label for="editFullName" class="form-label">Full Name *</label><input type="text" id="editFullName" class="form-control" required></div>
+                        <div class="form-group"><label for="editEmail" class="form-label">Email *</label><input type="email" id="editEmail" class="form-control" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="editPhone" class="form-label">Phone *</label><input type="tel" id="editPhone" class="form-control" required></div>
+                        <div class="form-group"><label for="editStatus" class="form-label">Status</label><select id="editStatus" class="form-control" required><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="cancelled">Cancelled</option><option value="completed">Completed</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="editDepartment" class="form-label">Department *</label><select id="editDepartment" class="form-control" required><option value="">Select Department</option><option value="cardiology">Cardiology</option><option value="neurology">Neurology</option><option value="orthopedics">Orthopedics</option><option value="pediatrics">Pediatrics</option><option value="surgery">Surgery</option><option value="general">General Medicine</option></select></div>
+                        <div class="form-group"><label for="editDoctor" class="form-label">Preferred Doctor</label><select id="editDoctor" class="form-control"><option value="">Any Available Doctor</option><option value="Abdi Ali">Dr. Abdi Ali (Cardiology)</option><option value="Hassan Huud">Dr. Hassan Huud (Neurology)</option><option value="Jabir Noor">Dr. Jabir Noor (Pediatrics)</option><option value="Muhsin Wardhere">Dr. Muhsin Wardhere (Orthopedics)</option><option value="Sarah Khalif">Dr. Sarah Khalif (Surgery)</option></select></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="editAppointmentDate" class="form-label">Appointment Date *</label><input type="date" id="editAppointmentDate" class="form-control" required></div>
+                        <div class="form-group"><label for="editAppointmentTime" class="form-label">Appointment Time *</label><select id="editAppointmentTime" class="form-control" required><option value="">Select Time</option><option value="09:00">09:00 AM</option><option value="10:00">10:00 AM</option><option value="11:00">11:00 AM</option><option value="14:00">02:00 PM</option><option value="15:00">03:00 PM</option><option value="16:00">04:00 PM</option></select></div>
+                    </div>
+                    <div class="form-group"><label for="editReason" class="form-label">Reason for Visit *</label><textarea id="editReason" class="form-control" rows="3" required></textarea></div>
+                    <div class="form-group"><label for="editNotes" class="form-label">Additional Notes</label><textarea id="editNotes" class="form-control" rows="2"></textarea></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelEditAppointment">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Appointment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Contact Modal -->
+    <div class="modal-overlay" id="viewContactModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Contact Message Details</h3><button class="modal-close" id="closeViewContactModal">&times;</button></div>
+            <div class="modal-body" id="viewContactModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="closeViewContactBtn">Close</button>
+                <button type="button" class="btn btn-primary" id="replyContactBtn"><i class="fas fa-reply mr-2"></i>Reply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header"><h3>Confirm Delete</h3><button class="modal-close" id="closeDeleteModal">&times;</button></div>
+            <div class="modal-body">
+                <div class="text-center py-4">
+                    <i class="fas fa-exclamation-triangle text-5xl text-yellow-500 mb-4"></i>
+                    <p class="text-lg font-medium text-gray-900 mb-2" id="deleteModalMessage">Are you sure you want to delete this item?</p>
+                    <p class="text-gray-600" id="deleteModalDescription">This action cannot be undone. All data will be permanently removed.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelDelete">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DASHBOARD APPLICATION – FULLY FIXED
+        // ============================================
+
+        (function() {
+            "use strict";
+
+            // ---------- Admin Credentials ----------
+            const ADMIN_CREDENTIALS = {
+                email: 'admin@alshiffa.com',
+                password: 'Admin123!'
+            };
+
+            // ---------- State Management ----------
+            let currentAppointments = [];
+            let currentContacts = [];
+            let currentTab = 'dashboard';
+            let currentAppointmentPage = 1;
+            let currentContactPage = 1;
+            const itemsPerPage = 10;
+
+            // ---------- DOM Elements ----------
+            const loginContainer = document.getElementById('loginContainer');
+            const dashboardContainer = document.getElementById('dashboardContainer');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const loginForm = document.getElementById('loginForm');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const sidebar = document.querySelector('.sidebar');
+            const refreshBtn = document.getElementById('refreshBtn');
+            const globalSearch = document.getElementById('globalSearch');
+            const sidebarNavs = document.querySelectorAll('.sidebar-nav-item[data-tab]');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+
+            // ========== AUTHENTICATION ==========
+            function checkAuth() {
+                const isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+                if (isLoggedIn) {
+                    showDashboard();
+                    return true;
+                } else {
+                    showLogin();
+                    return false;
+                }
+            }
+
+            function showLogin() {
+                loginContainer.style.display = 'flex';
+                dashboardContainer.style.display = 'none';
+                loadingSpinner.style.display = 'none';
+            }
+
+            function showDashboard() {
+                loginContainer.style.display = 'none';
+                dashboardContainer.style.display = 'flex';
+                loadingSpinner.style.display = 'none';
+                loadDashboardData();
+            }
+
+            function login(email, password) {
+                if (email === ADMIN_CREDENTIALS.email && password === ADMIN_CREDENTIALS.password) {
+                    localStorage.setItem('adminLoggedIn', 'true');
+                    localStorage.setItem('adminLoginTime', Date.now());
+                    showDashboard();
+                    showNotification('Login successful! Welcome to the dashboard.', 'success');
+                    return true;
+                }
+                return false;
+            }
+
+            function logout() {
+                localStorage.removeItem('adminLoggedIn');
+                localStorage.removeItem('adminLoginTime');
+                showLogin();
+                showNotification('Logged out successfully.', 'info');
+            }
+
+            // ========== DATA MANAGEMENT ==========
+            function loadAppointments() {
+                try {
+                    const apps = JSON.parse(localStorage.getItem('alshiffa_appointments') || '[]');
+                    return apps.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+                } catch(e) {
+                    console.error('Error loading appointments', e);
+                    return [];
+                }
+            }
+
+            function loadContacts() {
+                try {
+                    const cons = JSON.parse(localStorage.getItem('alshiffa_contacts') || '[]');
+                    return cons.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+                } catch(e) {
+                    console.error('Error loading contacts', e);
+                    return [];
+                }
+            }
+
+            function saveAppointments(appointments) {
+                try {
+                    localStorage.setItem('alshiffa_appointments', JSON.stringify(appointments));
+                    return true;
+                } catch(e) {
+                    console.error('Error saving appointments', e);
+                    return false;
+                }
+            }
+
+            function saveContacts(contacts) {
+                try {
+                    localStorage.setItem('alshiffa_contacts', JSON.stringify(contacts));
+                    return true;
+                } catch(e) {
+                    console.error('Error saving contacts', e);
+                    return false;
+                }
+            }
+
+            // ---------- Load sample data if empty ----------
+            function loadSampleData() {
+                if (!localStorage.getItem('alshiffa_appointments') || JSON.parse(localStorage.getItem('alshiffa_appointments')).length === 0) {
+                    const sampleApps = [
+                        { id: 'APT-'+Date.now(), fullName: 'John Doe', email: 'john@example.com', phone: '+1234567890', department: 'cardiology', doctor: 'Dr. Abdi Ali', appointmentDate: new Date().toISOString().split('T')[0], appointmentTime: '10:00', reason: 'Chest pain', status: 'confirmed', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+                        { id: 'APT-'+(Date.now()+1), fullName: 'Jane Smith', email: 'jane@example.com', phone: '+1987654321', department: 'neurology', doctor: 'Dr. Hassan Huud', appointmentDate: new Date(Date.now()+86400000).toISOString().split('T')[0], appointmentTime: '14:00', reason: 'Migraine', status: 'pending', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+                    ];
+                    localStorage.setItem('alshiffa_appointments', JSON.stringify(sampleApps));
+                }
+                if (!localStorage.getItem('alshiffa_contacts') || JSON.parse(localStorage.getItem('alshiffa_contacts')).length === 0) {
+                    const sampleCons = [
+                        { id: 'MSG-'+Date.now(), name: 'Robert Brown', email: 'robert@example.com', phone: '+1555123456', subject: 'Appointment Inquiry', message: 'I would like to know about available appointment slots.', type: 'general', status: 'new', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+                        { id: 'MSG-'+(Date.now()+1), name: 'Sarah Johnson', email: 'sarah@example.com', phone: '+1555987654', subject: 'Thank you', message: 'Thank you for the excellent care.', type: 'feedback', status: 'read', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+                    ];
+                    localStorage.setItem('alshiffa_contacts', JSON.stringify(sampleCons));
+                }
+            }
+
+            // ========== UI UPDATE FUNCTIONS ==========
+            function updateStatistics() {
+                document.getElementById('statTotalAppointments').textContent = currentAppointments.length;
+                const newContacts = currentContacts.filter(c => c.status === 'new').length;
+                document.getElementById('statNewContacts').textContent = newContacts;
+                const pendingApps = currentAppointments.filter(a => a.status === 'pending').length;
+                document.getElementById('statPendingAppointments').textContent = pendingApps;
+                const today = new Date().toISOString().split('T')[0];
+                const todayApps = currentAppointments.filter(a => a.appointmentDate === today).length;
+                document.getElementById('statTodayAppointments').textContent = todayApps;
+                updateAnalytics();
+            }
+
+            function updateCountBadges() {
+                document.getElementById('appointmentCount').textContent = currentAppointments.length;
+                document.getElementById('contactCount').textContent = currentContacts.length;
+            }
+
+            function updateRecentActivity() {
+                const container = document.getElementById('recentActivity');
+                let activities = [];
+                currentAppointments.slice(0,3).forEach(a => {
+                    activities.push({ type: 'appointment', title: `New appointment from ${a.fullName}`, time: formatTimeAgo(a.createdAt), data: a });
+                });
+                currentContacts.slice(0,3).forEach(c => {
+                    activities.push({ type: 'contact', title: `New message from ${c.name}`, time: formatTimeAgo(c.createdAt), data: c });
+                });
+                activities.sort((a,b) => new Date(b.data.createdAt) - new Date(a.data.createdAt));
+                activities = activities.slice(0,5);
+                if (activities.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-history"></i><p>No recent activity</p></div>';
+                    return;
+                }
+                let html = '';
+                activities.forEach(act => {
+                    html += `<div class="activity-item"><div class="activity-icon ${act.type}"><i class="fas fa-${act.type==='appointment'?'calendar-check':'envelope'}"></i></div><div class="activity-content"><div class="activity-title">${act.title}</div><div class="activity-time">${act.time}</div></div></div>`;
+                });
+                container.innerHTML = html;
+            }
+
+            function updateAnalytics() {
+                const totalApps = currentAppointments.length;
+                if (totalApps > 0) {
+                    const conf = currentAppointments.filter(a => a.status === 'confirmed').length;
+                    const pend = currentAppointments.filter(a => a.status === 'pending').length;
+                    const canc = currentAppointments.filter(a => a.status === 'cancelled').length;
+                    document.getElementById('analyticsConfirmed').textContent = Math.round((conf/totalApps)*100) + '%';
+                    document.getElementById('analyticsPending').textContent = Math.round((pend/totalApps)*100) + '%';
+                    document.getElementById('analyticsCancelled').textContent = Math.round((canc/totalApps)*100) + '%';
+                    document.getElementById('analyticsConfirmedBar').style.width = (conf/totalApps)*100 + '%';
+                    document.getElementById('analyticsPendingBar').style.width = (pend/totalApps)*100 + '%';
+                    document.getElementById('analyticsCancelledBar').style.width = (canc/totalApps)*100 + '%';
+                }
+                const totalCons = currentContacts.length;
+                if (totalCons > 0) {
+                    const newMsg = currentContacts.filter(c => c.status === 'new').length;
+                    const replied = currentContacts.filter(c => c.status === 'replied').length;
+                    document.getElementById('analyticsNewMessages').textContent = newMsg;
+                    document.getElementById('analyticsResponseRate').textContent = Math.round((replied/totalCons)*100) + '%';
+                    document.getElementById('analyticsNewMessagesBar').style.width = (newMsg/totalCons)*100 + '%';
+                    document.getElementById('analyticsResponseRateBar').style.width = (replied/totalCons)*100 + '%';
+                }
+            }
+
+            // ========== TABLE LOADING ==========
+            function loadAppointmentsTable(filtered = null) {
+                const apps = filtered || currentAppointments;
+                const tbody = document.getElementById('appointmentsTableBody');
+                const total = apps.length;
+                const start = (currentAppointmentPage - 1) * itemsPerPage;
+                const end = start + itemsPerPage;
+                const pageApps = apps.slice(start, end);
+                document.getElementById('totalItems').textContent = total;
+                document.getElementById('currentPage').textContent = currentAppointmentPage;
+                document.getElementById('perPage').textContent = Math.min(end, total);
+                document.getElementById('prevPage').disabled = currentAppointmentPage === 1;
+                document.getElementById('nextPage').disabled = end >= total;
+                if (pageApps.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><i class="fas fa-calendar-times"></i><p>No appointments found</p></div></td></tr>';
+                    return;
+                }
+                let html = '';
+                pageApps.forEach(a => {
+                    html += `<tr>
+                        <td class="font-mono text-sm">${a.id.substring(0,8)}...</td>
+                        <td class="font-medium">${a.fullName}</td>
+                        <td><div class="text-sm">${a.email}</div><div class="text-xs text-gray-500">${a.phone}</div></td>
+                        <td>${formatDepartment(a.department)}</td>
+                        <td>${a.doctor || 'Any'}</td>
+                        <td><div>${formatDate(a.appointmentDate)}</div><div class="text-sm text-gray-500">${formatTime(a.appointmentTime)}</div></td>
+                        <td><select class="status-select ${a.status}" data-id="${a.id}" onchange="window.updateAppointmentStatus('${a.id}', this.value)">
+                            <option value="pending" ${a.status==='pending'?'selected':''}>Pending</option>
+                            <option value="confirmed" ${a.status==='confirmed'?'selected':''}>Confirmed</option>
+                            <option value="cancelled" ${a.status==='cancelled'?'selected':''}>Cancelled</option>
+                            <option value="completed" ${a.status==='completed'?'selected':''}>Completed</option>
+                        </select></td>
+                        <td><div class="flex gap-2">
+                            <button class="btn-action view-btn" onclick="window.viewAppointment('${a.id}')" title="View"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action edit-btn" onclick="window.editAppointmentModal('${a.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="btn-action delete-btn" onclick="window.deleteItem('appointment','${a.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                        </div></td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+            }
+
+            function loadContactsTable(filtered = null) {
+                const cons = filtered || currentContacts;
+                const tbody = document.getElementById('contactsTableBody');
+                const total = cons.length;
+                const start = (currentContactPage - 1) * itemsPerPage;
+                const end = start + itemsPerPage;
+                const pageCons = cons.slice(start, end);
+                document.getElementById('totalContactItems').textContent = total;
+                document.getElementById('currentContactPage').textContent = currentContactPage;
+                document.getElementById('perContactPage').textContent = Math.min(end, total);
+                document.getElementById('prevContactPage').disabled = currentContactPage === 1;
+                document.getElementById('nextContactPage').disabled = end >= total;
+                if (pageCons.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><i class="fas fa-envelope-open-text"></i><p>No contact messages found</p></div></td></tr>';
+                    return;
+                }
+                let html = '';
+                pageCons.forEach(c => {
+                    const shortMsg = c.message.length > 50 ? c.message.substring(0,50)+'...' : c.message;
+                    html += `<tr>
+                        <td class="font-mono text-sm">${c.id.substring(0,8)}...</td>
+                        <td class="font-medium">${c.name}</td>
+                        <td>${c.email}</td>
+                        <td>${c.subject}</td>
+                        <td title="${c.message}">${shortMsg}</td>
+                        <td>${formatDate(c.createdAt)}</td>
+                        <td><select class="status-select ${c.status}" data-id="${c.id}" onchange="window.updateContactStatus('${c.id}', this.value)">
+                            <option value="new" ${c.status==='new'?'selected':''}>New</option>
+                            <option value="read" ${c.status==='read'?'selected':''}>Read</option>
+                            <option value="replied" ${c.status==='replied'?'selected':''}>Replied</option>
+                            <option value="archived" ${c.status==='archived'?'selected':''}>Archived</option>
+                        </select></td>
+                        <td><span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-800">${c.type}</span></td>
+                        <td><div class="flex gap-2">
+                            <button class="btn-action view-btn" onclick="window.viewContact('${c.id}')" title="View"><i class="fas fa-eye"></i></button>
+                            <button class="btn-action edit-btn" onclick="window.markAsReplied('${c.id}')" title="Mark as Replied"><i class="fas fa-check"></i></button>
+                            <button class="btn-action delete-btn" onclick="window.deleteItem('contact','${c.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                        </div></td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+            }
+
+            // ========== GLOBAL FUNCTIONS FOR ONCLICK ==========
+            window.updateAppointmentStatus = function(id, status) {
+                const app = currentAppointments.find(a => a.id === id);
+                if (app) {
+                    app.status = status;
+                    app.updatedAt = new Date().toISOString();
+                    if (saveAppointments(currentAppointments)) {
+                        loadDashboardData();
+                        showNotification('Appointment status updated', 'success');
+                    }
+                }
+            };
+
+            window.updateContactStatus = function(id, status) {
+                const con = currentContacts.find(c => c.id === id);
+                if (con) {
+                    con.status = status;
+                    con.updatedAt = new Date().toISOString();
+                    if (saveContacts(currentContacts)) {
+                        loadDashboardData();
+                        showNotification('Contact status updated', 'success');
+                    }
+                }
+            };
+
+            window.viewAppointment = function(id) {
+                const app = currentAppointments.find(a => a.id === id);
+                if (!app) return;
+                const modalBody = document.getElementById('viewContactModalBody');
+                modalBody.innerHTML = `<div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Appointment ID</label><div class="p-2 bg-gray-50 rounded text-sm font-mono">${app.id}</div></div>
+                    <div><label class="form-label">Status</label><div class="p-2"><select class="status-select ${app.status}" style="width:100%;" onchange="window.updateAppointmentStatus('${app.id}', this.value)">${['pending','confirmed','cancelled','completed'].map(s => `<option value="${s}" ${app.status===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}</select></div></div></div>
+                    <div><label class="form-label">Patient Information</label><div class="p-4 bg-gray-50 rounded space-y-2"><div><strong>Name:</strong> ${app.fullName}</div><div><strong>Email:</strong> ${app.email}</div><div><strong>Phone:</strong> ${app.phone}</div></div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Appointment Date</label><div class="p-2 bg-gray-50 rounded">${formatDate(app.appointmentDate)}</div></div><div><label class="form-label">Appointment Time</label><div class="p-2 bg-gray-50 rounded">${formatTime(app.appointmentTime)}</div></div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Department</label><div class="p-2 bg-gray-50 rounded">${formatDepartment(app.department)}</div></div><div><label class="form-label">Preferred Doctor</label><div class="p-2 bg-gray-50 rounded">${app.doctor || 'Any Available'}</div></div></div>
+                    <div><label class="form-label">Reason for Visit</label><div class="p-4 bg-gray-50 rounded">${app.reason || 'Not provided'}</div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Created At</label><div class="p-2 bg-gray-50 rounded text-sm">${formatDateTime(app.createdAt)}</div></div><div><label class="form-label">Last Updated</label><div class="p-2 bg-gray-50 rounded text-sm">${formatDateTime(app.updatedAt)}</div></div></div>
+                </div>`;
+                document.getElementById('viewContactModal').classList.add('active');
+            };
+
+            window.editAppointmentModal = function(id) {
+                const app = currentAppointments.find(a => a.id === id);
+                if (!app) return;
+                document.getElementById('editAppointmentId').value = app.id;
+                document.getElementById('editFullName').value = app.fullName;
+                document.getElementById('editEmail').value = app.email;
+                document.getElementById('editPhone').value = app.phone;
+                document.getElementById('editStatus').value = app.status;
+                document.getElementById('editDepartment').value = app.department;
+                document.getElementById('editDoctor').value = app.doctor || '';
+                document.getElementById('editAppointmentDate').value = app.appointmentDate;
+                document.getElementById('editAppointmentTime').value = app.appointmentTime;
+                document.getElementById('editReason').value = app.reason;
+                document.getElementById('editNotes').value = app.notes || '';
+                document.getElementById('editAppointmentModal').classList.add('active');
+            };
+
+            window.viewContact = function(id) {
+                const con = currentContacts.find(c => c.id === id);
+                if (!con) return;
+                if (con.status === 'new') updateContactStatus(id, 'read');
+                const modalBody = document.getElementById('viewContactModalBody');
+                modalBody.innerHTML = `<div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Message ID</label><div class="p-2 bg-gray-50 rounded text-sm font-mono">${con.id}</div></div>
+                    <div><label class="form-label">Status</label><div class="p-2"><select class="status-select ${con.status}" style="width:100%;" onchange="window.updateContactStatus('${con.id}', this.value)">${['new','read','replied','archived'].map(s => `<option value="${s}" ${con.status===s?'selected':''}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join('')}</select></div></div></div>
+                    <div><label class="form-label">Sender Information</label><div class="p-4 bg-gray-50 rounded space-y-2"><div><strong>Name:</strong> ${con.name}</div><div><strong>Email:</strong> ${con.email}</div><div><strong>Phone:</strong> ${con.phone}</div></div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Subject</label><div class="p-2 bg-gray-50 rounded font-medium">${con.subject}</div></div><div><label class="form-label">Type</label><div class="p-2"><span class="text-sm px-3 py-1 rounded-full bg-blue-100 text-blue-800">${con.type}</span></div></div></div>
+                    <div><label class="form-label">Message</label><div class="p-4 bg-gray-50 rounded whitespace-pre-wrap">${con.message}</div></div>
+                    <div class="grid grid-cols-2 gap-4"><div><label class="form-label">Created At</label><div class="p-2 bg-gray-50 rounded text-sm">${formatDateTime(con.createdAt)}</div></div><div><label class="form-label">Last Updated</label><div class="p-2 bg-gray-50 rounded text-sm">${formatDateTime(con.updatedAt)}</div></div></div>
+                </div>`;
+                document.getElementById('replyContactBtn').onclick = function() {
+                    window.location.href = `mailto:${con.email}?subject=Re: ${encodeURIComponent(con.subject)}&body=Dear ${encodeURIComponent(con.name)},%0D%0A%0D%0AThank you for contacting Al-shiffa Medical Center.%0D%0A%0D%0A`;
+                    updateContactStatus(id, 'replied');
+                };
+                document.getElementById('viewContactModal').classList.add('active');
+            };
+
+            window.markAsReplied = function(id) {
+                updateContactStatus(id, 'replied');
+            };
+
+            window.deleteItem = function(type, id) {
+                const item = type === 'appointment' ? currentAppointments.find(a => a.id === id) : currentContacts.find(c => c.id === id);
+                if (!item) return;
+                const message = type === 'appointment' ? `Are you sure you want to delete the appointment for ${item.fullName}?` : `Are you sure you want to delete the message from ${item.name}?`;
+                const description = type === 'appointment' ? 'This will permanently remove the appointment record.' : 'This will permanently remove the contact message.';
+                document.getElementById('deleteModalMessage').textContent = message;
+                document.getElementById('deleteModalDescription').textContent = description;
+                document.getElementById('confirmDelete').onclick = function() {
+                    if (type === 'appointment') {
+                        currentAppointments = currentAppointments.filter(a => a.id !== id);
+                        saveAppointments(currentAppointments);
+                    } else {
+                        currentContacts = currentContacts.filter(c => c.id !== id);
+                        saveContacts(currentContacts);
+                    }
+                    loadDashboardData();
+                    document.getElementById('deleteModal').classList.remove('active');
+                    showNotification(`${type === 'appointment' ? 'Appointment' : 'Message'} deleted successfully`, 'success');
+                };
+                document.getElementById('deleteModal').classList.add('active');
+            };
+
+            // ========== UTILITIES ==========
+            function formatDate(d) { return d ? new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}) : 'N/A'; }
+            function formatTime(t) { if (!t) return 'N/A'; const [h,m] = t.split(':'); const hour = parseInt(h); const ampm = hour>=12?'PM':'AM'; return `${hour%12||12}:${m} ${ampm}`; }
+            function formatDateTime(dt) { return dt ? new Date(dt).toLocaleString('en-US',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : 'N/A'; }
+            function formatTimeAgo(dt) {
+                if (!dt) return 'N/A';
+                const d = new Date(dt), now = new Date();
+                const diff = (now - d) / 60000;
+                if (diff < 60) return `${Math.floor(diff)} minute${Math.floor(diff)===1?'':'s'} ago`;
+                if (diff < 1440) return `${Math.floor(diff/60)} hour${Math.floor(diff/60)===1?'':'s'} ago`;
+                if (diff < 10080) return `${Math.floor(diff/1440)} day${Math.floor(diff/1440)===1?'':'s'} ago`;
+                return formatDate(dt);
+            }
+            function formatDepartment(dept) {
+                const map = { cardiology:'Cardiology', neurology:'Neurology', orthopedics:'Orthopedics', pediatrics:'Pediatrics', surgery:'Surgery', general:'General Medicine' };
+                return map[dept] || dept;
+            }
+
+            // ========== NOTIFICATION ==========
+            function showNotification(message, type = 'info') {
+                const existing = document.querySelector('.notification');
+                if (existing) existing.remove();
+                const n = document.createElement('div');
+                n.className = `notification ${type}`;
+                n.innerHTML = `<div class="notification-content"><i class="fas fa-${type==='success'?'check-circle':type==='error'?'exclamation-circle':type==='warning'?'exclamation-triangle':'info-circle'}"></i><span>${message}</span></div><button class="notification-close"><i class="fas fa-times"></i></button>`;
+                document.body.appendChild(n);
+                setTimeout(() => n.classList.add('show'), 10);
+                setTimeout(() => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); }, 5000);
+                n.querySelector('.notification-close').onclick = () => { n.classList.remove('show'); setTimeout(() => n.remove(), 300); };
+            }
+            window.showNotification = showNotification;
+
+            // ========== LOAD DASHBOARD DATA ==========
+            function loadDashboardData() {
+                loadingSpinner.style.display = 'flex';
+                setTimeout(() => {
+                    loadSampleData();
+                    currentAppointments = loadAppointments();
+                    currentContacts = loadContacts();
+                    updateStatistics();
+                    updateRecentActivity();
+                    updateCountBadges();
+                    loadTabData(currentTab);
+                    loadingSpinner.style.display = 'none';
+                }, 300);
+            }
+
+            function loadTabData(tab) {
+                if (tab === 'dashboard') { updateStatistics(); updateRecentActivity(); }
+                else if (tab === 'appointments') loadAppointmentsTable();
+                else if (tab === 'contacts') loadContactsTable();
+                else if (tab === 'analytics') updateAnalytics();
+            }
+
+            // ========== SWITCH TAB ==========
+            function switchTab(tab) {
+                currentTab = tab;
+                sidebarNavs.forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+                tabPanes.forEach(p => p.classList.toggle('active', p.id === tab+'Tab'));
+                const titles = {
+                    dashboard: { title:'Dashboard Overview', subtitle:'Welcome back! Here\'s what\'s happening today.' },
+                    appointments: { title:'Appointments Management', subtitle:'Manage all patient appointments in one place' },
+                    contacts: { title:'Contact Messages', subtitle:'View and respond to all contact inquiries' },
+                    analytics: { title:'System Analytics', subtitle:'View insights and statistics about your data' }
+                };
+                if (titles[tab]) {
+                    document.getElementById('pageTitle').textContent = titles[tab].title;
+                    document.getElementById('pageSubtitle').textContent = titles[tab].subtitle;
+                }
+                loadTabData(tab);
+                if (window.innerWidth <= 1024) sidebar?.classList.remove('active');
+            }
+
+            // ========== EVENT LISTENERS ==========
+            function initEventListeners() {
+                // Login
+                loginForm?.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const email = document.getElementById('email').value.trim();
+                    const pass = document.getElementById('password').value.trim();
+                    if (!login(email, pass)) showNotification('Invalid email or password', 'error');
+                });
+
+                // Logout
+                logoutBtn?.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to logout?')) logout();
+                });
+
+                // Mobile menu
+                mobileMenuToggle?.addEventListener('click', () => sidebar?.classList.toggle('active'));
+
+                // Refresh
+                refreshBtn?.addEventListener('click', function() { loadDashboardData(); showNotification('Data refreshed', 'success'); });
+
+                // Global search
+                globalSearch?.addEventListener('input', function() {
+                    const term = this.value.toLowerCase();
+                    if (!term.trim()) { loadTabData(currentTab); return; }
+                    if (currentTab === 'appointments') {
+                        const filtered = currentAppointments.filter(a => a.fullName.toLowerCase().includes(term) || a.email.toLowerCase().includes(term) || a.phone.toLowerCase().includes(term) || a.department.toLowerCase().includes(term));
+                        loadAppointmentsTable(filtered);
+                    } else if (currentTab === 'contacts') {
+                        const filtered = currentContacts.filter(c => c.name.toLowerCase().includes(term) || c.email.toLowerCase().includes(term) || c.subject.toLowerCase().includes(term) || c.message.toLowerCase().includes(term));
+                        loadContactsTable(filtered);
+                    }
+                });
+
+                // Sidebar nav
+                sidebarNavs.forEach(nav => nav.addEventListener('click', e => { e.preventDefault(); switchTab(nav.dataset.tab); }));
+
+                // Pagination
+                document.getElementById('prevPage')?.addEventListener('click', () => { if (currentAppointmentPage > 1) { currentAppointmentPage--; loadAppointmentsTable(); } });
+                document.getElementById('nextPage')?.addEventListener('click', () => { if (currentAppointmentPage < Math.ceil(currentAppointments.length / itemsPerPage)) { currentAppointmentPage++; loadAppointmentsTable(); } });
+                document.getElementById('prevContactPage')?.addEventListener('click', () => { if (currentContactPage > 1) { currentContactPage--; loadContactsTable(); } });
+                document.getElementById('nextContactPage')?.addEventListener('click', () => { if (currentContactPage < Math.ceil(currentContacts.length / itemsPerPage)) { currentContactPage++; loadContactsTable(); } });
+
+                // Filters
+                document.getElementById('statusFilter')?.addEventListener('change', applyAppointmentFilters);
+                document.getElementById('departmentFilter')?.addEventListener('change', applyAppointmentFilters);
+                document.getElementById('contactStatusFilter')?.addEventListener('change', applyContactFilters);
+                document.getElementById('contactTypeFilter')?.addEventListener('change', applyContactFilters);
+
+                // Edit appointment form
+                document.getElementById('editAppointmentForm')?.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const id = document.getElementById('editAppointmentId').value;
+                    const idx = currentAppointments.findIndex(a => a.id === id);
+                    if (idx === -1) return;
+                    const app = currentAppointments[idx];
+                    app.fullName = document.getElementById('editFullName').value;
+                    app.email = document.getElementById('editEmail').value;
+                    app.phone = document.getElementById('editPhone').value;
+                    app.status = document.getElementById('editStatus').value;
+                    app.department = document.getElementById('editDepartment').value;
+                    app.doctor = document.getElementById('editDoctor').value;
+                    app.appointmentDate = document.getElementById('editAppointmentDate').value;
+                    app.appointmentTime = document.getElementById('editAppointmentTime').value;
+                    app.reason = document.getElementById('editReason').value;
+                    app.notes = document.getElementById('editNotes').value;
+                    app.updatedAt = new Date().toISOString();
+                    currentAppointments[idx] = app;
+                    if (saveAppointments(currentAppointments)) {
+                        loadDashboardData();
+                        showNotification('Appointment updated successfully', 'success');
+                        document.getElementById('editAppointmentModal').classList.remove('active');
+                    }
+                });
+
+                // Close modals
+                ['closeEditAppointmentModal','cancelEditAppointment','closeViewContactModal','closeViewContactBtn','closeDeleteModal','cancelDelete'].forEach(id => {
+                    document.getElementById(id)?.addEventListener('click', function() {
+                        const modal = id.includes('Edit') ? 'editAppointmentModal' : id.includes('View') ? 'viewContactModal' : 'deleteModal';
+                        document.getElementById(modal).classList.remove('active');
+                    });
+                });
+
+                // Add appointment button
+                document.getElementById('addAppointmentBtn')?.addEventListener('click', () => window.open('appointment.html', '_blank'));
+
+                // Export buttons
+                document.getElementById('exportAppointmentsBtn')?.addEventListener('click', () => exportToCSV(currentAppointments, 'appointments.csv'));
+                document.getElementById('exportContactsBtn')?.addEventListener('click', () => exportToCSV(currentContacts, 'contacts.csv'));
+
+                // ESC key
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active')); });
+
+                // Close sidebar on outside click (mobile)
+                document.addEventListener('click', event => {
+                    if (window.innerWidth <= 1024 && sidebar?.classList.contains('active') && !sidebar.contains(event.target) && !mobileMenuToggle?.contains(event.target))
+                        sidebar.classList.remove('active');
+                });
+            }
+
+            function applyAppointmentFilters() {
+                const status = document.getElementById('statusFilter')?.value;
+                const dept = document.getElementById('departmentFilter')?.value;
+                let filtered = currentAppointments;
+                if (status) filtered = filtered.filter(a => a.status === status);
+                if (dept) filtered = filtered.filter(a => a.department === dept);
+                currentAppointmentPage = 1;
+                loadAppointmentsTable(filtered);
+            }
+
+            function applyContactFilters() {
+                const status = document.getElementById('contactStatusFilter')?.value;
+                const type = document.getElementById('contactTypeFilter')?.value;
+                let filtered = currentContacts;
+                if (status) filtered = filtered.filter(c => c.status === status);
+                if (type) filtered = filtered.filter(c => c.type === type);
+                currentContactPage = 1;
+                loadContactsTable(filtered);
+            }
+
+            function exportToCSV(data, filename) {
+                if (!data.length) { showNotification('No data to export', 'warning'); return; }
+                const headers = Object.keys(data[0]);
+                const rows = [headers.join(',')];
+                data.forEach(item => {
+                    rows.push(headers.map(h => typeof item[h]==='string' ? `"${item[h].replace(/"/g,'""')}"` : item[h]).join(','));
+                });
+                const csv = rows.join('\n');
+                const blob = new Blob([csv], {type:'text/csv'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.click();
+                URL.revokeObjectURL(url);
+                showNotification('Data exported successfully', 'success');
+            }
+
+            // ========== START ==========
+            checkAuth();
+            initEventListeners();
+            // Set default tab
+            switchTab('dashboard');
+        })();
+    </script>
+</body>
+</html>
